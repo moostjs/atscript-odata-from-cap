@@ -15,9 +15,13 @@ export default class CatalogService extends cds.ApplicationService {
     });
 
     // POST /odata/v4/catalog/Books(ID=<ID>)/CatalogService.restock { "quantity": 5 }
+    // UPDATE skips the input checks (@assert.range), so the handler checks the new stock itself.
     this.on("restock", Books, async (req) => {
       const book = await SELECT.one.from(req.subject);
-      await UPDATE(req.subject).with({ stock: (book.stock ?? 0) + req.data.quantity });
+      if (!book) return req.reject(404);
+      const stock = (book.stock ?? 0) + req.data.quantity;
+      if (stock > 9999) return req.reject(400, "Stock can't go above 9999", "quantity");
+      await UPDATE(req.subject).with({ stock });
       return SELECT.one.from(req.subject);
     });
 
