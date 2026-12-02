@@ -1,0 +1,73 @@
+# Step 1: an Atscript UI page on the SAP CAP service
+
+The SAP® CAP bookshop as an SAP CAP project usually looks (`db/`, `srv/`, the `cds` section of `package.json`), plus a
+Vue page made with [Atscript UI](https://ui.atscript.dev). The page talks OData v4 to the SAP CAP service itself,
+through the browser client of [Atscript OData](https://odata.atscript.dev). Its types are generated from the
+service's `$metadata`. Nothing on the server changes for the page.
+
+SAP CAP also serves the built page: it serves the `app/` folder at its root, so the page and `/odata/v4/catalog` share
+one origin, and no proxy is needed.
+
+## Run it
+
+```sh
+pnpm install   # once, at the repository root
+pnpm dev       # SAP CAP on :4004, and Vite on :5173, which passes /odata on to SAP CAP
+```
+
+Open http://localhost:5173. `PORT` moves SAP CAP and `DEV_PORT` moves Vite. SAP CAP keeps the data in memory: each
+start loads `db/data/*.csv` again.
+
+```sh
+pnpm build     # the page, into app/
+pnpm start     # SAP CAP, serving the page and the service at http://localhost:4004
+```
+
+## What's where
+
+| Path | What |
+| --- | --- |
+| [`db/schema.cds`](db/schema.cds), [`db/data/`](db/data) | SAP CAP: the entities and the seed data |
+| [`srv/cat-service.cds`](srv/cat-service.cds) | SAP CAP: the `CatalogService`, its labels, value lists and texts, and the bound action `restock` |
+| [`srv/cat-service.js`](srv/cat-service.js) | SAP CAP: the rule "a book in stock needs a price" and the `restock` handler |
+| [`atscript.config.ts`](atscript.config.ts) | Atscript's plugins; the OData plugin turns the saved `$metadata` into types on every build |
+| [`src/generated/`](src/generated) | `catalog.xml` (the `$metadata`), `catalog.as` (the types), `catalog.model.gen.ts` (the service model). The tools write them: never edit |
+| [`src/models/catalog.ui.as`](src/models/catalog.ui.as) | your UI hints over the generated types, in `annotate` blocks |
+| [`src/api.ts`](src/api.ts) | the OData client factory, and the URLs the screens read |
+| [`src/screens/`](src/screens), [`src/components/`](src/components), [`src/lib/`](src/lib) | the page: the books, the book form, the authors |
+| [`vite.config.ts`](vite.config.ts) | Vite, the `/odata` proxy for development, and the build into `app/` |
+
+After a change to the service, run `pnpm generate` while SAP CAP is running (`pnpm dev`): it saves the `$metadata` into
+`src/generated/` again, and the types follow. Commit the result.
+
+`pnpm check` type-checks the page. It prints a warning that an `annotate` block "applies only in builds including this
+file". It's expected: the generated `catalog.as` can't import your blocks, so `src/api.ts` imports them before the
+types are used.
+
+## What the page gets from SAP CAP
+
+Everything the screens show comes from the `$metadata`, through the generated types: the labels (`@title`), the
+lengths and the decimal precision, the genre dropdown (`@Common.ValueListWithFixedValues`), the author picker
+(`@cds.odata.valuelist`), the `EUR` default, the ETag of each book (`@odata.etag`), and the bound action `restock`.
+
+- **The rule.** `srv/cat-service.js` refuses a book in stock without a price with `req.error(400, …, "price")`. The
+  browser client puts the message at the field it names, so the form shows it under the price.
+- **The action.** The browser client lists the bound action `restock` for the Books entity set from the live
+  `$metadata`, and Atscript UI shows it as a Restock button on each row, with a form for its parameter (the generated
+  `BooksRestockParams`). It posts `Books(ID=<ID>)/CatalogService.restock` with the book's ETag. The page has no code
+  for it. In your own code, the generated handle types the call:
+  `odata.call(ops.Books.restock, { row, params: { quantity: 5 } })`, with `ops` from `src/generated/catalog.model.gen.ts`.
+- **The names of the author and the genre.** Atscript UI shows a key with a text from a field of the same row. So the
+  service's projection adds `authorName` and `genreName` (`author.name as authorName`), and `@Common.Text` points at
+  them. SAP CAP's value lists don't return these names, so the generator leaves the texts out (it says so at the end
+  of `catalog.as`), and `src/models/catalog.ui.as` adds them back: `@ui.valueLabel` and `@ui.valueHelp.fill`.
+
+## What this step doesn't cover
+
+- **Logins.** This service asks for none. With one, the browser's own session is the login: serve the page and the
+  service from one origin (an approuter or a reverse proxy), as SAP Fiori® apps are.
+- **Checks in the browser for `@mandatory` and `@assert.range`.** SAP CAP checks them on every save and the form shows
+  its messages, but the generated types don't carry them, so the form can't check them before it sends.
+- **SAP Fiori elements annotations** (`@UI.LineItem`, `@UI.FieldGroup`, …): the screens are yours to lay out.
+
+Next: [step 2](../2_atscript_moost) puts a Moost server between the page and SAP CAP.
