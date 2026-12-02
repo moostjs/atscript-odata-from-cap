@@ -29,6 +29,9 @@ Instead of `pnpm seed`, `pnpm copy-from-cap` copies the rows from a running SAP 
 (`pnpm start:cap` in `2_atscript_moost`; `CAP_URL` points elsewhere). That's the step the data needs: nothing moves it
 for you.
 
+Copying this folder out of the repository? pnpm 10 builds native packages only when allowed: run
+`pnpm approve-builds` after the install and allow `better-sqlite3`.
+
 ## The model: the generated types, made into tables
 
 [`src/models/bookshop.as`](src/models/bookshop.as) didn't start empty. It started as a byte-for-byte copy of the types

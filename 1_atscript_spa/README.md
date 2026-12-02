@@ -23,6 +23,9 @@ pnpm build     # the page, into app/
 pnpm start     # SAP CAP, serving the page and the service at http://localhost:4004
 ```
 
+Copying this folder out of the repository? pnpm 10 builds native packages only when allowed: run
+`pnpm approve-builds` after the install and allow `better-sqlite3`.
+
 ## What's where
 
 | Path | What |
@@ -31,7 +34,7 @@ pnpm start     # SAP CAP, serving the page and the service at http://localhost:4
 | [`srv/cat-service.cds`](srv/cat-service.cds) | SAP CAP: the `CatalogService`, its labels, value lists and texts, and the bound action `restock` |
 | [`srv/cat-service.js`](srv/cat-service.js) | SAP CAP: the rule "one title per author" and the `restock` handler |
 | [`atscript.config.ts`](atscript.config.ts) | Atscript's plugins; the OData plugin turns the saved `$metadata` into types on every build |
-| [`src/generated/`](src/generated) | `catalog.xml` (the `$metadata`), `catalog.as` (the types), `catalog.model.gen.ts` (the service model). The tools write them: never edit |
+| [`src/generated/`](src/generated) | `catalog.xml` (the `$metadata`), `catalog.value-helps.json` (the language it was read in), `catalog.as` (the types), `catalog.model.gen.ts` (the service model). The tools write them: never edit |
 | [`src/models/catalog.ui.as`](src/models/catalog.ui.as) | your UI hints over the generated types, in `annotate` blocks |
 | [`src/api.ts`](src/api.ts) | the OData client factory, and the URLs the screens read |
 | [`src/screens/`](src/screens), [`src/components/`](src/components), [`src/lib/`](src/lib) | the page: the books, the book form, the authors |

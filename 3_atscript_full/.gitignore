@@ -1,0 +1,9 @@
+node_modules
+dist
+*.local
+# Written by `asc -f dts` on install and on every check
+*.as.d.ts
+atscript.d.ts
+# The SQLite database (DB_FILE)
+*.db
+*.db-*

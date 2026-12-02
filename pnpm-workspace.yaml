@@ -4,7 +4,7 @@ packages:
   - 2_atscript_moost
   - 3_atscript_full
 
-# Native SQLite drivers build on install
+# better-sqlite3 (SAP CAP's SQLite in steps 1 and 2, Atscript DB's in step 3) builds a native module on install,
+# and pnpm 10 runs install scripts only for the packages listed here
 onlyBuiltDependencies:
   - better-sqlite3
-  - esbuild

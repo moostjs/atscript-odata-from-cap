@@ -1,0 +1,7 @@
+node_modules
+*.local
+# The built page, which SAP CAP serves
+app
+# Written by `asc -f dts` on install and on every check
+*.as.d.ts
+atscript.d.ts

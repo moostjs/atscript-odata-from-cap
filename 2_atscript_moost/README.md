@@ -28,6 +28,9 @@ pnpm start       # the Moost server on :3000 (PORT), in another
 
 In production SAP CAP runs where it runs, and `CAP_URL` points there.
 
+Copying this folder out of the repository? pnpm 10 builds native packages only when allowed: run
+`pnpm approve-builds` after the install and allow `better-sqlite3`.
+
 ## What changed from step 1
 
 | File | Change |
