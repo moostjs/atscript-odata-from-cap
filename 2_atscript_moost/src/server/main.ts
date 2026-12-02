@@ -6,8 +6,8 @@ import { isODataError } from "@atscript/odata";
 import { MoostHttp } from "@moostjs/event-http";
 import { Moost } from "moost";
 
+import { space } from "./space"; // first: it applies the UI hints to the generated types before the controllers use them
 import { AuthorsController, BooksController, GenresController } from "./controllers";
-import { space } from "./space";
 
 // The live $metadata, so the generated types follow the running service. `pnpm dev` starts SAP CAP and this server
 // together: while SAP CAP gives no answer yet, try again for 30 s. Any other error (a wrong CAP_URL, a refused login)
