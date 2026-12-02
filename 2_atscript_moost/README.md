@@ -1,6 +1,6 @@
-# Step 2: a Moost server in front of SAP CAP
+# Step 2: a Moost server in front of SAP® CAP
 
-The same SAP® CAP project and the same page as [step 1](../1_atscript_spa). The page now talks only to a
+The same SAP CAP project and the same page as [step 1](../1_atscript_spa). The page now talks only to a
 [Moost](https://moost.org) server of its own, in Atscript DB's REST protocol, at `/api/catalog/<EntitySet>`. The
 server calls the SAP CAP service with [Atscript OData](https://odata.atscript.dev), as one technical user. The
 server is the place for your own users and rules, and its URLs are the ones [step 3](../3_atscript_full) keeps.
@@ -49,8 +49,10 @@ Unchanged: `db/`, `srv/`, the generated types, and every screen and component of
 
 ## How the parts work
 
-- **The rules.** SAP CAP still runs `srv/cat-service.js` and its `@mandatory` checks on every write. The server passes
-  their messages on with the fields they name, and the form shows them under the title and the price, as in step 1.
+- **The rules.** The server checks each write against the generated types first (the required fields, the lengths
+  and the ranges), so a missing price or a stock of -1 is refused before SAP CAP is called. The rule "one title per
+  author" is SAP CAP's (`srv/cat-service.js`): the server passes its message on with the field it names, and the form
+  shows it under the title, as in step 1.
 - **The action.** `BooksBase.op_restock` in the generated controllers module is a db action on rows: it reads each
   book's ETag and calls the service's `restock` with it, with the parameters validated against
   `BooksRestockParams`. `BooksController` extends `BooksBase`. Atscript UI reads the action from the books' `/meta`
@@ -68,5 +70,7 @@ file". It's expected: the generated `catalog.as` uses these types and can't impo
 
 - **Sign-in.** No users here. With [Aooth](https://aooth.moost.org) or any Moost auth, the server decides who may read
   and write what before SAP CAP is called.
+
+This folder's code is MIT licensed. `@sap/cds` is under SAP's own license and is used here for local development.
 
 Next: [step 3](../3_atscript_full) replaces SAP CAP with Atscript DB, behind the same URLs.

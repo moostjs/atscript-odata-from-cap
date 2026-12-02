@@ -1,6 +1,6 @@
-# Step 3: Atscript DB on SQLite, without SAP CAP
+# Step 3: Atscript DB on SQLite, without SAP® CAP
 
-The same page at the same URLs as [step 2](../2_atscript_moost), with no SAP® CAP behind them. The books, authors and
+The same page at the same URLs as [step 2](../2_atscript_moost), with no SAP CAP behind them. The books, authors and
 genres are tables of their own in SQLite, through [Atscript DB](https://db.atscript.dev), and Moost controllers
 serve them. The rule and the action of SAP CAP's service are code of these controllers now. No `@sap/*` package is
 left in this folder.
@@ -155,7 +155,7 @@ Of the copy's 106 lines of code, 19 went and 19 came, in six groups:
 | Change | Why |
 | --- | --- |
 | `@db.space 'catalog'` removed (3 lines) | It named the OData service. The tables join Atscript DB's default space. |
-| `@db.default.store` removed (4), `createdAt` and `modifiedAt` typed `number.timestamp.created` / `.updated` (2) | SAP CAP's `managed` aspect filled them. Atscript DB sets the two times by their types (epoch milliseconds). Nothing fills `createdBy` and `modifiedBy`: there are no users here. |
+| `@db.default.store` removed (4), `createdAt` and `modifiedAt` typed `number.timestamp.created` / `.updated` (2) | SAP CAP's `managed` aspect filled them and ignored what a client sent. Atscript DB sets the two times by their types (epoch milliseconds), and `BooksController.onWrite` drops all four from a request. Nothing fills `createdBy` and `modifiedBy`: there are no users here. |
 | `__etag` with `@db.column.version.token` → `version: number.int` (2) | SAP CAP's ETag was a token it issued. Atscript DB counts the writes, and the form still refuses to save over someone else's change. |
 | `@db.default 0` and `@db.default 'EUR'` added (2) | SAP CAP filled its defaults; now the database does. `@meta.default` stays: the form starts with it. |
 | `@ui.table.width` on the authors' and genres' names (2) | UI hints, which steps 1 and 2 keep in `catalog.ui.as`. The model is yours now, so they can sit in it; an `annotate` block on `Authors` or `Genres` would warn, as in steps 1 and 2, because this file uses them without importing the block. |
@@ -190,8 +190,9 @@ and the server's `/meta` now describes Atscript DB tables.
   and its `ValidatorError` names the field: the form shows the message under the title, as before.
 - **The action.** SAP CAP's bound action `restock` is a db action of `BooksController` (`@DbAction("restock")`),
   with `@InputForm(BooksRestockParams)`, the parameters type that came with the copy. It gets the books with their
-  stock (`@DbActionRows()`, `requiredFields`) and adds the quantity to each. Atscript UI reads it from the books'
-  `/meta`, so the page shows the same Restock button and form.
+  stock (`@DbActionRows()`, `requiredFields`) and adds the quantity to each. Like SAP CAP's handler, it answers 404
+  for a deleted book and refuses a stock past 9999, after checking every book and before changing any. Atscript UI
+  reads it from the books' `/meta`, so the page shows the same Restock button and form.
 - **`@readonly` Authors** is an `AsDbReadableController`: no write endpoints. Genres too; they feed the genre picker.
 
 ## What you notice in the page
@@ -202,8 +203,9 @@ and the server's `/meta` now describes Atscript DB tables.
 
 ## What this step doesn't cover
 
-- **Users.** `createdBy` and `modifiedBy` stay empty, and nobody signs in. With users, fill the two in an `onWrite`
-  hook, and put SAP CAP's `@requires` and `@restrict` on the controllers with [Aooth](https://aooth.moost.org).
+- **Users.** `createdBy` and `modifiedBy` stay empty, and nobody signs in. With users, fill the two in
+  `BooksController.onWrite`, which now drops what a client sends, and put SAP CAP's `@requires` and `@restrict` on the
+  controllers with [Aooth](https://aooth.moost.org).
 - **Other OData consumers.** The server speaks Atscript DB's REST protocol, not OData. An SAP Fiori® elements app or an
   integration that reads the OData service still needs one.
 - **A real data migration.** `copy-from-cap` is a one-off copy into empty tables, for this example's three tables.

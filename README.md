@@ -1,6 +1,6 @@
-# From SAP CAP to Atscript: a bookshop in three steps
+# From SAP® CAP to Atscript: a bookshop in three steps
 
-A small bookshop built with the SAP® Cloud Application Programming Model (SAP CAP), moved to
+A small bookshop built with the SAP Cloud Application Programming Model (SAP CAP), moved to
 [Atscript](https://atscript.dev) one step at a time. Each folder is one step, and each one runs on its own. The page
 is the same in all three: a list of books with filters and sorting, a form to create and edit a book (with a genre
 picker, an author picker and the server's messages at the fields), a Restock button on each book, and a list of

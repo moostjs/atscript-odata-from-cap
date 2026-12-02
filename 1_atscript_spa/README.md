@@ -1,6 +1,6 @@
-# Step 1: an Atscript UI page on the SAP CAP service
+# Step 1: an Atscript UI page on the SAP® CAP service
 
-The SAP® CAP bookshop as an SAP CAP project usually looks (`db/`, `srv/`, the `cds` section of `package.json`), plus a
+The SAP CAP bookshop as an SAP CAP project usually looks (`db/`, `srv/`, the `cds` section of `package.json`), plus a
 Vue page made with [Atscript UI](https://ui.atscript.dev). The page talks OData v4 to the SAP CAP service itself,
 through the browser client of [Atscript OData](https://odata.atscript.dev). Its types are generated from the
 service's `$metadata`. Nothing on the server changes for the page.
@@ -74,5 +74,7 @@ required fields and the ranges before it sends; `src/models/catalog.ui.as` words
 - **Logins.** This service asks for none. With one, the browser's own session is the login: serve the page and the
   service from one origin (an approuter or a reverse proxy), as SAP Fiori® apps are.
 - **SAP Fiori elements annotations** (`@UI.LineItem`, `@UI.FieldGroup`, …): the screens are yours to lay out.
+
+This folder's code is MIT licensed. `@sap/cds` is under SAP's own license and is used here for local development.
 
 Next: [step 2](../2_atscript_moost) puts a Moost server between the page and SAP CAP.
