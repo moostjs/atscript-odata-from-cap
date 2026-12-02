@@ -39,6 +39,9 @@ annotate Books {
 
     @ui.table.width '28ch'
     title
+
+    @expect.message 'Enter a price' // a missing price in plain words: SAP CAP's @mandatory made it required
+    price
 }
 
 // The dictionaries' own columns, in their pickers and on the Authors screen: wide enough for the longest names

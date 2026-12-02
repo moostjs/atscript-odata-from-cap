@@ -39,4 +39,7 @@ annotate BookRow {
 
     @ui.table.width '28ch'
     title
+
+    @expect.message 'Enter a price' // a missing price in plain words: SAP CAP's @mandatory made it required
+    price
 }

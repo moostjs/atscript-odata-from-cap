@@ -35,7 +35,6 @@ async function load() {
   const meta = await entry.meta;
   const built = createAsFormDef(await entry.type, undefined, { metaFields: meta.fields, versionColumn: meta.versionColumn, mode: creating ? "create" : "edit" });
   if (!creating) built.formData.value = await read();
-  else delete (built.formData.value as Row).ID; // the server makes the key (@db.default.uuid): leave it out, not ""
   form.value = built as typeof form.value;
 }
 load().catch((error) => toast("bad", "Could not open the book", errorText(error)));
