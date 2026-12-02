@@ -41,9 +41,9 @@ After a change to the service, run `pnpm generate` while SAP CAP is running (`pn
 `src/generated/` again, and the types follow. Commit the result. With SAP CAP on another port, run the script's two
 commands with that URL.
 
-`pnpm check` type-checks the page. It prints a warning that an `annotate` block "applies only in builds including this
-file". It's expected: the generated `catalog.as` can't import your blocks, so `src/api.ts` imports them before the
-types are used.
+`pnpm check` type-checks the page. It warns, once per type the hints change, that an `annotate` block "applies only in
+builds including this file". It's expected: the generated `catalog.as` uses these types and can't import your blocks,
+so `src/api.ts` imports them before the types are used.
 
 ## What the page gets from SAP CAP
 

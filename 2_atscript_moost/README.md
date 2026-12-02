@@ -57,8 +57,9 @@ Unchanged: `db/`, `srv/`, the generated types, and every screen and component of
   Rules of your own go on the controllers in `src/server/controllers.ts`: hooks such as `onWrite` and
   `transformFilter`, and guards.
 
-`pnpm check` prints a warning that an `annotate` block "applies only in builds including this file". It's expected:
-the generated `catalog.as` can't import your blocks, so `src/server/space.ts` imports them before the types are used.
+`pnpm check` warns, once per type the hints change, that an `annotate` block "applies only in builds including this
+file". It's expected: the generated `catalog.as` uses these types and can't import your blocks, so
+`src/server/space.ts` imports them before the types are used.
 
 ## What this step doesn't cover
 

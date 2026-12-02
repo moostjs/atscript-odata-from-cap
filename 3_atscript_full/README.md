@@ -122,19 +122,24 @@ carries a `// was: …` comment. The whole change:
 -@db.space 'catalog'
 +// was: @db.space 'catalog'
  @meta.label 'Author'
-@@ -100,4 +97,5 @@
+@@ -100,4 +97,6 @@
      @meta.label 'Name'
 +    @meta.required // was: nothing (SAP CAP's @mandatory)
      @expect.maxLength 111
 -    name?: string
++    @ui.table.width '24ch' // was: nothing (a UI hint, here now that the model is ours: "Arthur Conan Doyle" in full)
 +    name: string // was: name?: string
  
-@@ -108,3 +106,3 @@
+@@ -108,3 +107,3 @@
  @db.table 'Genres'
 -@db.space 'catalog'
 +// was: @db.space 'catalog'
  @meta.label 'Genre'
-@@ -121,2 +119,18 @@
+@@ -118,2 +117,3 @@
+     @expect.maxLength 111
++    @ui.table.width '16ch' // was: nothing (a UI hint: a genre's name in full)
+     name?: string
+@@ -121,2 +121,18 @@
  
 +// was: nothing. SAP CAP's projection `CatalogService.Books { *, author.name as authorName, genre.name as genreName }`:
 +// each book with its author's and genre's names, read through this view and written to the Books table.
@@ -153,7 +158,7 @@ carries a `// was: …` comment. The whole change:
 +}
 +
  @meta.label 'Restock'
-@@ -124,7 +138,7 @@
+@@ -124,7 +140,7 @@
      @meta.label 'Quantity'
 -    quantity?: number.int.int32
 +    @expect.min 1 // was: nothing (SAP CAP's @assert.range: [1, 999])
@@ -167,7 +172,7 @@ carries a `// was: …` comment. The whole change:
 +// was: the generator's list of what the types didn't express (the two texts, now in the view and catalog.ui.as)
 ```
 
-Of the copy's 100 lines of code, 23 went and 28 came, in six groups:
+Of the copy's 100 lines of code, 23 went and 30 came, in seven groups:
 
 | Change | Why |
 | --- | --- |
@@ -176,6 +181,7 @@ Of the copy's 100 lines of code, 23 went and 28 came, in six groups:
 | `__etag` with `@db.column.version.token` → `version: number.int` (2) | SAP CAP's ETag was a token it issued. Atscript DB counts the writes, and the form still refuses to save over someone else's change. |
 | `@db.default 0` and `@db.default 'EUR'` added (2) | SAP CAP filled its defaults; now the database does. `@meta.default` stays: the form starts with it. |
 | `@meta.required`, `@expect.min` / `@expect.max` added, `?` dropped (11) | The `.cds` model's `@mandatory` and `@assert.range`. SAP CAP checked them, and its `$metadata` states them, but the generated types don't carry them, so they're written here. `@meta.required` takes text and booleans only, so the price is required by dropping its `?`, and `@expect.message` words its message. |
+| `@ui.table.width` on the authors' and genres' names (2) | UI hints, which steps 1 and 2 keep in `catalog.ui.as`. The model is yours now, so they can sit in it; an `annotate` block on `Authors` or `Genres` would warn, as in steps 1 and 2, because this file uses them without importing the block. |
 | `authorName` and `genreName` → the view `BookRow` (−8, +12) | SAP CAP's projection joined in the author's and genre's names. A table holds its own columns only, so a view joins them now: the books are read through `BookRow` and written to `Books`. |
 
 Everything else stays as generated, the value helps included: they name `Authors` and `Genres`, which are now the
@@ -186,7 +192,7 @@ tables of this file.
 | File | Change |
 | --- | --- |
 | [`src/models/bookshop.as`](src/models/bookshop.as) | new: the copy above, made into tables |
-| [`src/models/catalog.ui.as`](src/models/catalog.ui.as) | the same UI hints, on `BookRow`, which the books are read through |
+| [`src/models/catalog.ui.as`](src/models/catalog.ui.as) | the same UI hints, on `BookRow`, which the books are read through; the widths of the names moved into `bookshop.as` |
 | [`src/server/db.ts`](src/server/db.ts) | new, in place of `space.ts`: the SQLite database |
 | [`src/server/controllers.ts`](src/server/controllers.ts) | Atscript DB controllers at the same URLs, with the rule and the action |
 | [`src/server/main.ts`](src/server/main.ts) | no SAP CAP to wait for |
