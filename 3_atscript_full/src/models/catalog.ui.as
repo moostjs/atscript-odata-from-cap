@@ -1,0 +1,40 @@
+// The app's UI hints over the book type: the names shown for the author and genre keys, what the form leaves out, and
+// a column width. The blocks change the type in place; src/server/db.ts imports this file once, before the type is
+// used, and /meta serves them to the page. The same hints as step 2's, now on BookRow, the view the books are read in.
+// https://ui.atscript.dev/tables/annotations
+import { BookRow } from './bookshop'
+
+annotate BookRow {
+    // The key shows as its name, and a pick fills the name at once
+    @ui.valueLabel 'authorName', 'text'
+    @ui.valueHelp.fill 'authorName', 'name'
+    author_ID
+
+    @ui.valueLabel 'genreName', 'text'
+    @ui.valueHelp.fill 'genreName', 'name'
+    genre_code
+
+    @ui.form.hidden
+    authorName
+
+    @ui.form.hidden
+    genreName
+
+    @ui.form.hidden
+    ID
+
+    @ui.form.hidden
+    createdAt
+
+    @ui.form.hidden
+    createdBy
+
+    @ui.form.hidden
+    modifiedAt
+
+    @ui.form.hidden
+    modifiedBy
+
+    @ui.table.width '32ch'
+    title
+}

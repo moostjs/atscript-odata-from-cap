@@ -7,3 +7,4 @@ dist
 atscript.d.ts
 *.db
 1_atscript_spa/app
+*.db-*
