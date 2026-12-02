@@ -1,5 +1,5 @@
-// The data source first (api.ts), then the styles and the app.
 import { connect } from "./api";
+// The styles in this order: the reset, UnoCSS's classes, then the page's own layout over them
 import "@unocss/reset/tailwind.css";
 import "virtual:uno.css";
 import "./styles.css";

@@ -21,7 +21,8 @@ import { Authors, BookRow, Books, BooksRestockParams, Genres } from "../models/b
 export class BooksController extends AsDbController<typeof BookRow> {
   /** SAP CAP's before('CREATE'/'UPDATE') handler: one title per author. checkWrite runs inside the write's
    *  transaction, after the write, on the stored books (an update may send the title alone), so a refusal undoes it.
-   *  The error names the field, and the form shows the message at the title. https://db.atscript.dev/http/customization#checkwrite */
+   *  The error names the field, and the form shows the message at the title.
+   *  https://db.atscript.dev/http/customization#checkwrite */
   protected override async checkWrite(ctx: TDbWriteCheckContext) {
     const books = await this.table.findMany({ filter: { $or: [...ctx.filters] }, controls: { $select: ["author_ID", "title"] } });
     for (const { author_ID, title } of books) {
@@ -31,9 +32,9 @@ export class BooksController extends AsDbController<typeof BookRow> {
     }
   }
 
-  /** SAP CAP's bound action restock, as a db action of this controller: Atscript UI shows it on each row, with
-   *  a form of BooksRestockParams, as it showed step 2's. It gets the books with the fields named in requiredFields,
-   *  and adds the quantity to each one's stock. https://db.atscript.dev/http/actions */
+  /** SAP CAP's bound action restock, as a db action: Atscript UI shows it on each row with a BooksRestockParams form,
+   *  as in step 2. The books come with the fields in requiredFields, and it adds the quantity to each one's stock.
+   *  https://db.atscript.dev/http/actions */
   @Post("actions/restock")
   @DbAction<typeof BookRow, ["stock"]>("restock", { label: "Restock", requiredFields: ["stock"] })
   async restock(@DbActionRows() books: Pick<Books, "ID" | "stock">[], @InputForm(BooksRestockParams) params: BooksRestockParams) {

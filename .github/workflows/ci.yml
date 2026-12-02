@@ -18,8 +18,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
-      # step 3: the tables sync, and the seed loads into them
+      # step 3: create the SQLite tables and load the seed, as its README does
       - run: pnpm db:sync --yes && pnpm seed
         working-directory: 3_atscript_full
-      # the committed generated files are what the build makes: no hand edits, no stale output after an upgrade
+      # fail when the build changed a committed file: src/generated/ was edited by hand, or is stale after an upgrade
       - run: test -z "$(git status --porcelain)" || (git status --short && git diff && exit 1)

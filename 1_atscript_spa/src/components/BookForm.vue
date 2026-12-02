@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// One book in a form beside the table, built from the books' /meta; the id "new" creates one. A save sends only the
+// One book in a form beside the table, built from the books' metadata; the id "new" creates one. A save sends only the
 // changed fields, with the book's version where it has one: if someone changed the book since, the save is refused,
 // and the form reads it again with the user's edits on top. A message the server puts on a field shows at that field.
 // https://ui.atscript.dev/forms/canonical-example
@@ -16,7 +16,7 @@ const props = defineProps<{ id: string }>();
 const emit = defineEmits<{ close: []; saved: [id?: unknown] }>();
 defineExpose({ reread });
 
-const entry = getMetaEntry(urls.books); // the books' client, /meta and type, loaded once and shared with the table
+const entry = getMetaEntry(urls.books); // the books' client, metadata and type, loaded once and shared with the table
 const types = createDefaultTypes();
 const creating = props.id === "new";
 const key: Row = { ID: props.id };
@@ -33,7 +33,11 @@ async function read(): Promise<Row> {
 
 async function load() {
   const meta = await entry.meta;
-  const built = createAsFormDef(await entry.type, undefined, { metaFields: meta.fields, versionColumn: meta.versionColumn, mode: creating ? "create" : "edit" });
+  const built = createAsFormDef(await entry.type, undefined, {
+    metaFields: meta.fields,
+    versionColumn: meta.versionColumn,
+    mode: creating ? "create" : "edit",
+  });
   if (!creating) built.formData.value = await read();
   form.value = built as typeof form.value;
 }

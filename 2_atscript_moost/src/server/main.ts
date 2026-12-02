@@ -20,8 +20,10 @@ for (let attempt = 1; ; attempt++) {
 }
 
 const app = new Moost();
+// @moostjs/vite serves it: inside Vite in development, from dist/server when built. disableDuplicatePath: app.init()
+// refuses a path registered twice; otherwise the twin would answer a request the first one's guard refuses.
+app.adapter(new MoostHttp({ router: { disableDuplicatePath: true } })).listen();
 // Your users sign in here: an auth interceptor for every route (app.applyGlobalInterceptors), or guards on each
 // controller, e.g. Aooth's. https://aooth.moost.org
-app.adapter(new MoostHttp({ router: { disableDuplicatePath: true } })).listen(); // @moostjs/vite serves it: inside Vite in development, from dist/server when built
 app.registerControllers(BooksController, AuthorsController, GenresController);
 await app.init();

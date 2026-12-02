@@ -3,7 +3,7 @@
 // beside the table. Nothing here knows the step: api.ts says where the books are, and the table reads its
 // columns, filters, pickers and actions from there.
 import { AsTableRoot, AsWindowTable, createDefaultCellTypes, type ActionResult, type TVueTableActionInfo } from "@atscript/vue-table";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { urls } from "../api";
@@ -18,9 +18,9 @@ const columnNames = ref(["title", "author_ID", "genre_code", "stock", "price", "
 const filterFields = ref(["genre_code", "author_ID", "stock"]);
 const root = ref<InstanceType<typeof AsTableRoot>>();
 const form = ref<InstanceType<typeof BookForm>>();
+const openId = computed(() => (route.params.id ? String(route.params.id) : undefined)); // #/books/<id>, or "new"
 
 const open = (id: unknown) => router.push(`/books/${id}`);
-const refresh = () => root.value?.state.query({ silent: true });
 
 function settled(action: TVueTableActionInfo, _ids: unknown[], result: ActionResult) {
   actionToast(action, result);
@@ -28,19 +28,19 @@ function settled(action: TVueTableActionInfo, _ids: unknown[], result: ActionRes
 }
 
 function saved(id?: unknown) {
-  refresh();
+  root.value?.state.query({ silent: true });
   if (id !== undefined) router.replace(`/books/${id}`); // the new book replaces the blank form
 }
 </script>
 
 <template>
   <AsTableRoot ref="root" v-model:column-names="columnNames" v-model:filter-fields="filterFields" :url="urls.books" :types @action="settled">
-    <div class="screen" :class="{ 'with-form': route.params.id }">
+    <div class="screen" :class="{ 'with-form': openId }">
       <section class="card layer-0">
         <TableToolbar item="book" @create="open('new')" />
         <AsWindowTable class="list-table" row-actions-column="last" :row-height="44" @row-click="(row) => open(row.ID)" />
       </section>
-      <BookForm v-if="route.params.id" ref="form" :key="String(route.params.id)" :id="String(route.params.id)" @close="router.push('/books')" @saved="saved" />
+      <BookForm v-if="openId" :id="openId" :key="openId" ref="form" @close="router.push('/books')" @saved="saved" />
     </div>
   </AsTableRoot>
 </template>

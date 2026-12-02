@@ -44,7 +44,7 @@ annotate Books {
     price
 }
 
-// The dictionaries' own columns, in their pickers and on the Authors screen: wide enough for the longest names
+// The authors' and genres' names, in the pickers and on the Authors screen: wide enough for the longest ones
 annotate Authors {
     @ui.table.width '24ch' // "Arthur Conan Doyle" in full
     name
