@@ -5,7 +5,7 @@ using { cuid, managed } from '@sap/cds/common';
 
 entity Books : cuid, managed {
   title    : String(111)  @mandatory;
-  stock    : Integer      @assert.range: [0, 9999];
+  stock    : Integer      default 0 @assert.range: [0, 9999];
   price    : Decimal(9, 2);
   currency : String(3)    default 'EUR';
   author   : Association to Authors;

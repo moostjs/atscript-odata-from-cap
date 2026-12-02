@@ -1,19 +1,18 @@
 // One controller per table, at the URLs of step 2, so the page doesn't change. Each serves Atscript DB's REST
 // endpoints (/meta, /query, /one, writes) over SQLite. What SAP CAP did in its handlers is code of these classes now.
 // https://db.atscript.dev/http/
-import { $inc } from "@atscript/db/ops";
 import {
   AsDbController,
   AsDbReadableController,
   DbAction,
-  DbActionIDs,
+  DbActionRows,
   InputForm,
   ReadableController,
   TableController,
   type TDbWriteCheckContext,
 } from "@atscript/moost-db";
 import { ValidatorError } from "@atscript/typescript/utils";
-import { Post } from "@moostjs/event-http";
+import { HttpError, Post } from "@moostjs/event-http";
 
 import { Authors, BookRow, Books, BooksRestockParams, Genres } from "../models/bookshop.as";
 
@@ -29,11 +28,15 @@ export class BooksController extends AsDbController<typeof BookRow> {
   }
 
   /** SAP CAP's bound action restock, as a db action of this controller: Atscript UI shows it on each row, with
-   *  a form of BooksRestockParams, as it showed step 2's. https://db.atscript.dev/http/actions */
+   *  a form of BooksRestockParams, as it showed step 2's. It gets the books with the fields named in requiredFields.
+   *  Restocking puts a book in stock, so the price rule holds here too. https://db.atscript.dev/http/actions */
   @Post("actions/restock")
-  @DbAction("restock", { label: "Restock" })
-  async restock(@DbActionIDs() ids: Pick<Books, "ID">[], @InputForm(BooksRestockParams) params: BooksRestockParams) {
-    for (const { ID } of ids) await this.table.updateOne({ ID, stock: $inc(params.quantity) });
+  @DbAction<typeof BookRow, ["stock", "price"]>("restock", { label: "Restock", requiredFields: ["stock", "price"] })
+  async restock(@DbActionRows() books: Pick<Books, "ID" | "stock" | "price">[], @InputForm(BooksRestockParams) params: BooksRestockParams) {
+    for (const book of books) {
+      if (book.price == null) throw new HttpError(400, "A book in stock needs a price"); // no price field in this form
+      await this.table.updateOne({ ID: book.ID, stock: (book.stock ?? 0) + params.quantity });
+    }
   }
 }
 

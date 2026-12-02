@@ -37,6 +37,7 @@ export interface Books {
     title?: string
 
     @meta.label 'Stock'
+    @meta.default '0'
     stock?: number.int.int32
 
     @meta.label 'Price'

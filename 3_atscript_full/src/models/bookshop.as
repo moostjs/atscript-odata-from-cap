@@ -37,6 +37,8 @@ export interface Books {
     title: string // was: title?: string
 
     @meta.label 'Stock'
+    @meta.default '0'
+    @db.default 0 // was: nothing (the service filled its DefaultValue)
     @expect.min 0 // was: nothing (SAP CAP's @assert.range: [0, 9999])
     @expect.max 9999 // was: nothing
     stock?: number.int.int32

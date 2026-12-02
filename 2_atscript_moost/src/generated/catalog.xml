@@ -45,7 +45,7 @@
         <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
         <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
         <Property Name="title" Type="Edm.String" MaxLength="111"/>
-        <Property Name="stock" Type="Edm.Int32"/>
+        <Property Name="stock" Type="Edm.Int32" DefaultValue="0"/>
         <Property Name="price" Type="Edm.Decimal" Precision="9" Scale="2"/>
         <Property Name="currency" Type="Edm.String" MaxLength="3" DefaultValue="EUR"/>
         <NavigationProperty Name="author" Type="CatalogService.Authors" Partner="books">

@@ -12,9 +12,12 @@ export default class CatalogService extends cds.ApplicationService {
       if (book.stock > 0 && book.price == null) req.error(400, "A book in stock needs a price", "price");
     });
 
-    // POST /odata/v4/catalog/Books(<ID>)/CatalogService.restock { "quantity": 5 }
+    // POST /odata/v4/catalog/Books(ID=<ID>)/CatalogService.restock { "quantity": 5 }
+    // Restocking puts the book in stock, so the rule above holds here too.
     this.on("restock", Books, async (req) => {
-      await UPDATE(req.subject).with({ stock: { "+=": req.data.quantity } });
+      const book = await SELECT.one.from(req.subject);
+      if (book.price == null) return req.error(400, "A book in stock needs a price", "price");
+      await UPDATE(req.subject).with({ stock: (book.stock ?? 0) + req.data.quantity });
       return SELECT.one.from(req.subject);
     });
 
