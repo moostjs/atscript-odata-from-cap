@@ -65,6 +65,5 @@ file". It's expected: the generated `catalog.as` uses these types and can't impo
 
 - **Sign-in.** No users here. With [Aooth](https://aooth.moost.org) or any Moost auth, the server decides who may read
   and write what before SAP CAP is called.
-- **The checks in the browser** for `@mandatory` and `@assert.range`, as in step 1: SAP CAP checks them on save.
 
 Next: [step 3](../3_atscript_full) replaces SAP CAP with Atscript DB, behind the same URLs.

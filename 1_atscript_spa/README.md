@@ -49,12 +49,13 @@ so `src/api.ts` imports them before the types are used.
 
 Everything the screens show comes from the `$metadata`, through the generated types: the labels (`@title`), the
 lengths and the decimal precision, the genre dropdown (`@Common.ValueListWithFixedValues`), the author picker
-(`@cds.odata.valuelist`), the defaults (a stock of 0, `EUR`), the ETag of each book (`@odata.etag`), and the bound
-action `restock`.
+(`@cds.odata.valuelist`), the defaults (a stock of 0, `EUR`), the required fields (`@mandatory`) and the ranges
+(`@assert.range`), the ETag of each book (`@odata.etag`), and the bound action `restock`. The form checks the
+required fields and the ranges before it sends; `src/models/catalog.ui.as` words the message for a missing price.
 
-- **The rules.** `srv/cat-service.js` refuses a second book with the same title by the same author, with
-  `req.error(400, …, "title")`, and SAP CAP refuses a book without a price (`@mandatory`). The browser client puts each
-  message at the field it names, so the form shows them under the title and the price.
+- **The rule.** `srv/cat-service.js` refuses a second book with the same title by the same author, with
+  `req.error(400, …, "title")`. The browser client puts the message at the field it names, so the form shows it under
+  the title. SAP CAP checks `@mandatory` and `@assert.range` on every save as well.
 - **The action.** The browser client lists the bound action `restock` for the Books entity set from the live
   `$metadata`, and Atscript UI shows it as a Restock button on each row, with a form for its parameter (the generated
   `BooksRestockParams`). It posts `Books(ID=<ID>)/CatalogService.restock` with the book's ETag. The page has no code
@@ -69,8 +70,6 @@ action `restock`.
 
 - **Logins.** This service asks for none. With one, the browser's own session is the login: serve the page and the
   service from one origin (an approuter or a reverse proxy), as SAP Fiori® apps are.
-- **Checks in the browser for `@mandatory` and `@assert.range`.** SAP CAP checks them on every save and the form shows
-  its messages, but the generated types don't carry them, so the form can't check them before it sends.
 - **SAP Fiori elements annotations** (`@UI.LineItem`, `@UI.FieldGroup`, …): the screens are yours to lay out.
 
 Next: [step 2](../2_atscript_moost) puts a Moost server between the page and SAP CAP.
