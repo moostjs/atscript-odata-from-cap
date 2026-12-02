@@ -1,5 +1,6 @@
 // The app's UI hints over the book type: the names shown for the author and genre keys, what the form leaves out, and
-// a column width. The blocks change the type in place; api.ts imports this file once, before the type is used.
+// a column width. The blocks change the type in place; src/server/space.ts imports this file once, before the type is
+// used, and /meta serves them to the page.
 // https://odata.atscript.dev/guide/generating-models#enrich-the-generated-types
 import { Books } from '../generated/catalog'
 
