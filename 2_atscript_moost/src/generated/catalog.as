@@ -33,16 +33,19 @@ export interface Books {
     modifiedBy?: string
 
     @meta.label 'Title'
+    @meta.required
     @expect.maxLength 111
-    title?: string
+    title: string
 
     @meta.label 'Stock'
     @meta.default '0'
+    @expect.min 0
+    @expect.max 9999
     stock?: number.int.int32
 
     @meta.label 'Price'
     @db.column.precision 9, 2
-    price?: decimal
+    price: decimal
 
     @meta.label 'Currency'
     @meta.default 'EUR'
@@ -98,8 +101,9 @@ export interface Authors {
     ID: string.uuid
 
     @meta.label 'Name'
+    @meta.required
     @expect.maxLength 111
-    name?: string
+    name: string
 
     @db.rel.from
     books?: Books[]
@@ -122,7 +126,9 @@ export interface Genres {
 @meta.label 'Restock'
 export interface BooksRestockParams {
     @meta.label 'Quantity'
-    quantity?: number.int.int32
+    @expect.min 1
+    @expect.max 999
+    quantity: number.int.int32
 }
 
 // Not expressed in these types (2):
