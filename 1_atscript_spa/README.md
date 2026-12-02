@@ -29,7 +29,7 @@ pnpm start     # SAP CAP, serving the page and the service at http://localhost:4
 | --- | --- |
 | [`db/schema.cds`](db/schema.cds), [`db/data/`](db/data) | SAP CAP: the entities and the seed data |
 | [`srv/cat-service.cds`](srv/cat-service.cds) | SAP CAP: the `CatalogService`, its labels, value lists and texts, and the bound action `restock` |
-| [`srv/cat-service.js`](srv/cat-service.js) | SAP CAP: the rule "a book in stock needs a price" and the `restock` handler |
+| [`srv/cat-service.js`](srv/cat-service.js) | SAP CAP: the rule "one title per author" and the `restock` handler |
 | [`atscript.config.ts`](atscript.config.ts) | Atscript's plugins; the OData plugin turns the saved `$metadata` into types on every build |
 | [`src/generated/`](src/generated) | `catalog.xml` (the `$metadata`), `catalog.as` (the types), `catalog.model.gen.ts` (the service model). The tools write them: never edit |
 | [`src/models/catalog.ui.as`](src/models/catalog.ui.as) | your UI hints over the generated types, in `annotate` blocks |
@@ -52,13 +52,13 @@ lengths and the decimal precision, the genre dropdown (`@Common.ValueListWithFix
 (`@cds.odata.valuelist`), the defaults (a stock of 0, `EUR`), the ETag of each book (`@odata.etag`), and the bound
 action `restock`.
 
-- **The rule.** `srv/cat-service.js` refuses a book in stock without a price with `req.error(400, …, "price")`. The
-  browser client puts the message at the field it names, so the form shows it under the price.
+- **The rules.** `srv/cat-service.js` refuses a second book with the same title by the same author, with
+  `req.error(400, …, "title")`, and SAP CAP refuses a book without a price (`@mandatory`). The browser client puts each
+  message at the field it names, so the form shows them under the title and the price.
 - **The action.** The browser client lists the bound action `restock` for the Books entity set from the live
   `$metadata`, and Atscript UI shows it as a Restock button on each row, with a form for its parameter (the generated
   `BooksRestockParams`). It posts `Books(ID=<ID>)/CatalogService.restock` with the book's ETag. The page has no code
-  for it. Restocking puts a book in stock, so the handler refuses a book without a price, and the page shows the
-  message. In your own code, the generated handle types the call:
+  for it. In your own code, the generated handle types the call:
   `odata.call(ops.Books.restock, { row, params: { quantity: 5 } })`, with `ops` from `src/generated/catalog.model.gen.ts`.
 - **The names of the author and the genre.** Atscript UI shows a key with a text from a field of the same row. So the
   service's projection adds `authorName` and `genreName` (`author.name as authorName`), and `@Common.Text` points at

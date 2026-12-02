@@ -46,13 +46,12 @@ Unchanged: `db/`, `srv/`, the generated types, and every screen and component of
 
 ## How the parts work
 
-- **The rule.** SAP CAP still runs `srv/cat-service.js` on every write. The server passes its message on with the
-  field it names, and the form shows it under the price, as in step 1.
+- **The rules.** SAP CAP still runs `srv/cat-service.js` and its `@mandatory` checks on every write. The server passes
+  their messages on with the fields they name, and the form shows them under the title and the price, as in step 1.
 - **The action.** `BooksBase.op_restock` in the generated controllers module is a db action on rows: it reads each
   book's ETag and calls the service's `restock` with it, with the parameters validated against
   `BooksRestockParams`. `BooksController` extends `BooksBase`. Atscript UI reads the action from the books' `/meta`
-  and shows the same Restock button as in step 1. When SAP CAP refuses a book without a price, the message reaches
-  the page the same way.
+  and shows the same Restock button as in step 1.
 - **Your users and rules.** The server signs in its own users (see the comment in `src/server/main.ts`) and calls
   SAP CAP as one technical user (`init: basicAuth(…)` in `src/server/space.ts`; this service asks for no login).
   Rules of your own go on the controllers in `src/server/controllers.ts`: hooks such as `onWrite` and
