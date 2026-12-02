@@ -97,6 +97,7 @@ export interface Authors {
     @meta.label 'Name'
     @meta.required // was: nothing (SAP CAP's @mandatory)
     @expect.maxLength 111
+    @ui.table.width '24ch' // was: nothing (a UI hint, here now that the model is ours: "Arthur Conan Doyle" in full)
     name: string // was: name?: string
 
     @db.rel.from
@@ -114,6 +115,7 @@ export interface Genres {
 
     @meta.label 'Genre'
     @expect.maxLength 111
+    @ui.table.width '16ch' // was: nothing (a UI hint: a genre's name in full)
     name?: string
 }
 
