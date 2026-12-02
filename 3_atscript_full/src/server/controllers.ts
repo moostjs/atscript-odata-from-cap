@@ -7,18 +7,28 @@ import {
   DbAction,
   DbActionRows,
   InputForm,
+  notFoundError,
   ReadableController,
   TableController,
+  type TDbWriteAction,
   type TDbWriteCheckContext,
 } from "@atscript/moost-db";
 import { ValidatorError } from "@atscript/typescript/utils";
-import { Post } from "@moostjs/event-http";
+import { HttpError, Post } from "@moostjs/event-http";
 
 import { Authors, BookRow, Books, BooksRestockParams, Genres } from "../models/bookshop.as";
 
 /** Books: read through the view BookRow (each book with its author's and genre's names), written to the table. */
 @TableController(BookRow, "api/catalog/Books")
 export class BooksController extends AsDbController<typeof BookRow> {
+  /** SAP CAP's `managed` aspect ignored the audit fields a client sent: so does this server. Atscript DB sets the two
+   *  times by their types; nothing fills the two users (nobody signs in).
+   *  https://db.atscript.dev/http/customization#onwrite */
+  protected override onWrite(_action: TDbWriteAction, data: unknown) {
+    const strip = ({ createdAt, createdBy, modifiedAt, modifiedBy, ...book }: Record<string, unknown>) => book;
+    return Array.isArray(data) ? data.map(strip) : strip(data as Record<string, unknown>);
+  }
+
   /** SAP CAP's before('CREATE'/'UPDATE') handler: one title per author. checkWrite runs inside the write's
    *  transaction, after the write, on the stored books (an update may send the title alone), so a refusal undoes it.
    *  The error names the field, and the form shows the message at the title.
@@ -33,12 +43,22 @@ export class BooksController extends AsDbController<typeof BookRow> {
   }
 
   /** SAP CAP's bound action restock, as a db action: Atscript UI shows it on each row with a BooksRestockParams form,
-   *  as in step 2. The books come with the fields in requiredFields, and it adds the quantity to each one's stock.
+   *  as in step 2. The books come with the fields in requiredFields (a deleted one as undefined). It checks every book
+   *  before changing any, as SAP CAP's handler does: 404 for a deleted book, 400 past a stock of 9999.
    *  https://db.atscript.dev/http/actions */
   @Post("actions/restock")
   @DbAction<typeof BookRow, ["stock"]>("restock", { label: "Restock", requiredFields: ["stock"] })
-  async restock(@DbActionRows() books: Pick<Books, "ID" | "stock">[], @InputForm(BooksRestockParams) params: BooksRestockParams) {
-    for (const book of books) await this.table.updateOne({ ID: book.ID, stock: (book.stock ?? 0) + params.quantity });
+  async restock(
+    @DbActionRows() rows: (Pick<Books, "ID" | "stock"> | undefined)[],
+    @InputForm(BooksRestockParams) params: BooksRestockParams,
+  ) {
+    const books = rows.map((row) => {
+      if (!row) throw notFoundError();
+      const stock = (row.stock ?? 0) + params.quantity;
+      if (stock > 9999) throw new HttpError(400, "Stock can't go above 9999");
+      return { ID: row.ID, stock };
+    });
+    for (const book of books) await this.table.updateOne(book);
   }
 }
 
