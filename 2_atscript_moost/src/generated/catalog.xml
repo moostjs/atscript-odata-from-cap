@@ -130,6 +130,7 @@
       </Annotations>
       <Annotations Target="CatalogService.Books/price">
         <Annotation Term="Common.Label" String="Price"/>
+        <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/Mandatory"/>
       </Annotations>
       <Annotations Target="CatalogService.Books/currency">
         <Annotation Term="Common.Label" String="Currency"/>

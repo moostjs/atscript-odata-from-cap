@@ -44,8 +44,9 @@ export interface Books {
     stock?: number.int.int32
 
     @meta.label 'Price'
+    @expect.message 'Enter a price' // was: nothing (@meta.required takes text and booleans, not decimals)
     @db.column.precision 9, 2
-    price?: decimal
+    price: decimal // was: price?: decimal (SAP CAP's @mandatory)
 
     @meta.label 'Currency'
     @meta.default 'EUR'

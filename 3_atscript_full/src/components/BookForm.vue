@@ -59,7 +59,7 @@ async function save(data: unknown) {
       await reread();
       errors.value = { [FORM_ERROR_KEY]: "Someone changed this book since you opened it. Your edits are kept on top: save again." };
     } else if (error instanceof ClientError) {
-      errors.value = validatorErrorsToMap(error.errors); // e.g. { price: "A book in stock needs a price" }
+      errors.value = validatorErrorsToMap(error.errors); // e.g. { title: "This author already has …" }
       if (Object.keys(errors.value).length === 0) errors.value = { [FORM_ERROR_KEY]: error.message };
     } else {
       toast("bad", "Could not save the book", errorText(error));
