@@ -74,22 +74,24 @@ carries a `// was: …` comment. The whole change:
 -    @db.default.store
 +    // was: @db.default.store (SAP CAP put the user here)
      modifiedBy?: string
-@@ -35,6 +34,9 @@
+@@ -35,4 +34,5 @@
      @meta.label 'Title'
 +    @meta.required // was: nothing (SAP CAP's @mandatory)
      @expect.maxLength 111
 -    title?: string
 +    title: string // was: title?: string
  
-     @meta.label 'Stock'
+@@ -40,2 +40,5 @@
+     @meta.default '0'
++    @db.default 0 // was: nothing (the service filled its DefaultValue)
 +    @expect.min 0 // was: nothing (SAP CAP's @assert.range: [0, 9999])
 +    @expect.max 9999 // was: nothing
      stock?: number.int.int32
-@@ -47,2 +49,3 @@
+@@ -48,2 +51,3 @@
      @meta.default 'EUR'
 +    @db.default 'EUR' // was: nothing (the service filled its DefaultValue)
      @expect.maxLength 3
-@@ -66,15 +69,7 @@
+@@ -67,15 +71,7 @@
  
 -    @meta.label 'Author name'
 -    @meta.readonly
@@ -108,24 +110,24 @@ carries a `// was: …` comment. The whole change:
 +    // was: @db.column.version.token
 +    version: number.int // was: __etag: string
  
-@@ -90,3 +85,3 @@
+@@ -91,3 +87,3 @@
  @db.table 'Authors'
 -@db.space 'catalog'
 +// was: @db.space 'catalog'
  @meta.label 'Author'
-@@ -99,4 +94,5 @@
+@@ -100,4 +96,5 @@
      @meta.label 'Name'
 +    @meta.required // was: nothing (SAP CAP's @mandatory)
      @expect.maxLength 111
 -    name?: string
 +    name: string // was: name?: string
  
-@@ -107,3 +103,3 @@
+@@ -108,3 +105,3 @@
  @db.table 'Genres'
 -@db.space 'catalog'
 +// was: @db.space 'catalog'
  @meta.label 'Genre'
-@@ -120,2 +116,18 @@
+@@ -121,2 +118,18 @@
  
 +// was: nothing. SAP CAP's projection `CatalogService.Books { *, author.name as authorName, genre.name as genreName }`:
 +// each book with its author's and genre's names, read through this view and written to the Books table.
@@ -144,7 +146,7 @@ carries a `// was: …` comment. The whole change:
 +}
 +
  @meta.label 'Restock'
-@@ -123,7 +135,7 @@
+@@ -124,7 +137,7 @@
      @meta.label 'Quantity'
 -    quantity?: number.int.int32
 +    @expect.min 1 // was: nothing (SAP CAP's @assert.range: [1, 999])
@@ -158,14 +160,14 @@ carries a `// was: …` comment. The whole change:
 +// was: the generator's list of what the types didn't express (the two texts, now in the view and catalog.ui.as)
 ```
 
-Of the copy's 99 lines of code, 22 went and 25 came, in five groups:
+Of the copy's 100 lines of code, 22 went and 26 came, in six groups:
 
 | Change | Why |
 | --- | --- |
 | `@db.space 'catalog'` removed (3 lines) | It named the OData service. The tables join Atscript DB's default space. |
 | `@db.default.store` removed (4), `createdAt` and `modifiedAt` typed `number.timestamp.created` / `.updated` (2) | SAP CAP's `managed` aspect filled them. Atscript DB sets the two times by their types (epoch milliseconds). Nothing fills `createdBy` and `modifiedBy`: there are no users here. |
 | `__etag` with `@db.column.version.token` → `version: number.int` (2) | SAP CAP's ETag was a token it issued. Atscript DB counts the writes, and the form still refuses to save over someone else's change. |
-| `@db.default 'EUR'` added (1) | SAP CAP filled its default; now the database does. `@meta.default` stays: the form starts with it. |
+| `@db.default 0` and `@db.default 'EUR'` added (2) | SAP CAP filled its defaults; now the database does. `@meta.default` stays: the form starts with it. |
 | `@meta.required`, `@expect.min` / `@expect.max` added, `?` dropped (9) | The `.cds` model's `@mandatory` and `@assert.range`. SAP CAP checked them, and its `$metadata` states them, but the generated types don't carry them, so they're written here. |
 | `authorName` and `genreName` → the view `BookRow` (−8, +12) | SAP CAP's projection joined in the author's and genre's names. A table holds its own columns only, so a view joins them now: the books are read through `BookRow` and written to `Books`. |
 
@@ -196,8 +198,10 @@ and the server's `/meta` now describes Atscript DB tables.
   update that sends the stock alone is checked against the stored price too. A refusal rolls the write back, and its
   `ValidatorError` names the field: the form shows the message under the price, as before.
 - **The action.** SAP CAP's bound action `restock` is a db action of `BooksController` (`@DbAction("restock")`),
-  with `@InputForm(BooksRestockParams)`, the parameters type that came with the copy. It adds the quantity with `$inc`.
-  Atscript UI reads it from the books' `/meta`, so the page shows the same Restock button and form.
+  with `@InputForm(BooksRestockParams)`, the parameters type that came with the copy. It gets the books with their
+  stock and price (`@DbActionRows()`, `requiredFields`), refuses one without a price, as SAP CAP's handler does, and
+  writes the new stock. Atscript UI reads it from the books' `/meta`, so the page shows the same Restock button and
+  form, and a refusal shows as a message.
 - **`@readonly` Authors** is an `AsDbReadableController`: no write endpoints. Genres too; they feed the genre picker.
 
 ## What you notice in the page

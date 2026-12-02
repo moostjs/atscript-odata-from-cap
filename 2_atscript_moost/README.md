@@ -51,7 +51,8 @@ Unchanged: `db/`, `srv/`, the generated types, and every screen and component of
 - **The action.** `BooksBase.op_restock` in the generated controllers module is a db action on rows: it reads each
   book's ETag and calls the service's `restock` with it, with the parameters validated against
   `BooksRestockParams`. `BooksController` extends `BooksBase`. Atscript UI reads the action from the books' `/meta`
-  and shows the same Restock button as in step 1.
+  and shows the same Restock button as in step 1. When SAP CAP refuses a book without a price, the message reaches
+  the page the same way.
 - **Your users and rules.** The server signs in its own users (see the comment in `src/server/main.ts`) and calls
   SAP CAP as one technical user (`init: basicAuth(…)` in `src/server/space.ts`; this service asks for no login).
   Rules of your own go on the controllers in `src/server/controllers.ts`: hooks such as `onWrite` and

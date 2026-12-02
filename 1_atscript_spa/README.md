@@ -38,7 +38,8 @@ pnpm start     # SAP CAP, serving the page and the service at http://localhost:4
 | [`vite.config.ts`](vite.config.ts) | Vite, the `/odata` proxy for development, and the build into `app/` |
 
 After a change to the service, run `pnpm generate` while SAP CAP is running (`pnpm dev`): it saves the `$metadata` into
-`src/generated/` again, and the types follow. Commit the result.
+`src/generated/` again, and the types follow. Commit the result. With SAP CAP on another port, run the script's two
+commands with that URL.
 
 `pnpm check` type-checks the page. It prints a warning that an `annotate` block "applies only in builds including this
 file". It's expected: the generated `catalog.as` can't import your blocks, so `src/api.ts` imports them before the
@@ -48,14 +49,16 @@ types are used.
 
 Everything the screens show comes from the `$metadata`, through the generated types: the labels (`@title`), the
 lengths and the decimal precision, the genre dropdown (`@Common.ValueListWithFixedValues`), the author picker
-(`@cds.odata.valuelist`), the `EUR` default, the ETag of each book (`@odata.etag`), and the bound action `restock`.
+(`@cds.odata.valuelist`), the defaults (a stock of 0, `EUR`), the ETag of each book (`@odata.etag`), and the bound
+action `restock`.
 
 - **The rule.** `srv/cat-service.js` refuses a book in stock without a price with `req.error(400, …, "price")`. The
   browser client puts the message at the field it names, so the form shows it under the price.
 - **The action.** The browser client lists the bound action `restock` for the Books entity set from the live
   `$metadata`, and Atscript UI shows it as a Restock button on each row, with a form for its parameter (the generated
   `BooksRestockParams`). It posts `Books(ID=<ID>)/CatalogService.restock` with the book's ETag. The page has no code
-  for it. In your own code, the generated handle types the call:
+  for it. Restocking puts a book in stock, so the handler refuses a book without a price, and the page shows the
+  message. In your own code, the generated handle types the call:
   `odata.call(ops.Books.restock, { row, params: { quantity: 5 } })`, with `ops` from `src/generated/catalog.model.gen.ts`.
 - **The names of the author and the genre.** Atscript UI shows a key with a text from a field of the same row. So the
   service's projection adds `authorName` and `genreName` (`author.name as authorName`), and `@Common.Text` points at
