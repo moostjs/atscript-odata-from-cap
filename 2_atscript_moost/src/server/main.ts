@@ -2,19 +2,23 @@
 // The order matters: read SAP CAP's $metadata, then register the controllers, then app.init() creates them.
 // https://odata.atscript.dev/guide/server#connecting
 import { setTimeout as sleep } from "node:timers/promises";
+import { isODataError } from "@atscript/odata";
 import { MoostHttp } from "@moostjs/event-http";
 import { Moost } from "moost";
 
 import { AuthorsController, BooksController, GenresController } from "./controllers";
 import { space } from "./space";
 
-// The live $metadata, so the generated types follow the running service. SAP CAP may still be starting: try for 30 s.
+// The live $metadata, so the generated types follow the running service. `pnpm dev` starts SAP CAP and this server
+// together: while SAP CAP gives no answer yet, try again for 30 s. Any other error (a wrong CAP_URL, a refused login)
+// is thrown at once.
 for (let attempt = 1; ; attempt++) {
   try {
     await space.connect();
     break;
   } catch (error) {
-    if (attempt === 30) throw error;
+    const noAnswer = isODataError(error) && error.kind === "network";
+    if (!noAnswer || attempt === 30) throw error;
     await sleep(1000);
   }
 }
