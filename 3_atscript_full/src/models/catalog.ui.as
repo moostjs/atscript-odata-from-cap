@@ -35,6 +35,6 @@ annotate BookRow {
     @ui.form.hidden
     modifiedBy
 
-    @ui.table.width '32ch'
+    @ui.table.width '28ch'
     title
 }

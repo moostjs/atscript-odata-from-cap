@@ -28,7 +28,7 @@ export class BooksController extends AsDbController<typeof BookRow> {
     if (broken > 0) throw new ValidatorError([{ path: "price", message: "A book in stock needs a price" }]);
   }
 
-  /** SAP CAP's bound action restock, as a db action of this controller: Atscript UI shows it in each row's menu, with
+  /** SAP CAP's bound action restock, as a db action of this controller: Atscript UI shows it on each row, with
    *  a form of BooksRestockParams, as it showed step 2's. https://db.atscript.dev/http/actions */
   @Post("actions/restock")
   @DbAction("restock", { label: "Restock" })

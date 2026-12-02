@@ -10,7 +10,8 @@ import App from "./App.vue";
 import AuthorsScreen from "./screens/AuthorsScreen.vue";
 import BooksScreen from "./screens/BooksScreen.vue";
 
-// Hash routes (#/books): the page is static files, with no server fallback for deep links in every step.
+// Hash routes (#/books): a deep link needs no fallback on the server, so SAP CAP can serve the page as plain static
+// files (step 1).
 const router = createRouter({
   history: createWebHashHistory(),
   routes: [

@@ -15,7 +15,7 @@
     "dev:web": "vite",
     "build": "vite build",
     "start": "cds-serve",
-    "fetch": "atscript-odata fetch http://localhost:4004/odata/v4/catalog --out src/generated/catalog.xml --language en && asc -f dts",
+    "generate": "atscript-odata fetch http://localhost:4004/odata/v4/catalog --out src/generated/catalog.xml --language en && asc -f dts",
     "check": "asc -f dts && vue-tsc --noEmit"
   },
   "cds": {

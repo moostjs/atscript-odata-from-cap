@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Books: a table with search, filters and sorting, the books' actions (Restock) in each row's menu, and the open book
-// in a form beside the table. Nothing here knows the step: api.ts says where the books are, and the table reads its
+// Books: a table with filters and sorting, the books' actions (Restock) on each row, and the open book in a form
+// beside the table. Nothing here knows the step: api.ts says where the books are, and the table reads its
 // columns, filters, pickers and actions from there.
 import { AsTableRoot, AsWindowTable, createDefaultCellTypes, type ActionResult, type TVueTableActionInfo } from "@atscript/vue-table";
 import { ref } from "vue";

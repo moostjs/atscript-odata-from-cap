@@ -1,7 +1,7 @@
 // Atscript for the page and the Moost server: TypeScript output, the db and ui annotations the generated types use,
 // and the OData plugin, which turns the saved $metadata of the SAP CAP service (src/generated/catalog.xml) into types
 // on every build, and here also into controller bases with the service's operations (restock).
-// `pnpm fetch` saves the $metadata again from the running service. https://odata.atscript.dev/guide/generating-models
+// `pnpm generate` saves the $metadata again from the running service. https://odata.atscript.dev/guide/generating-models
 import { defineConfig } from "@atscript/core";
 import dbPlugin from "@atscript/db/plugin";
 import odataPlugin from "@atscript/odata/plugin";

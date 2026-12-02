@@ -9,7 +9,7 @@ body { font: 14px/1.45 system-ui, sans-serif; }
 
 main { flex: 1; padding: 16px; }
 .screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
-.screen.with-form { grid-template-columns: minmax(0, 1fr) 400px; }
+.screen.with-form { grid-template-columns: minmax(0, 1fr) 360px; }
 .card { border-width: 1px; border-radius: 10px; overflow: hidden; }
 
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border-bottom-width: 1px; }
