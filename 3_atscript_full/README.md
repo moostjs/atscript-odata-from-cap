@@ -144,7 +144,7 @@ Of the copy's 104 lines of code, 12 went and 15 came, in six groups:
 | `@db.default.store` removed (4), `createdAt` and `modifiedAt` typed `number.timestamp.created` / `.updated` (2) | SAP CAP's `managed` aspect filled them and ignored what a client sent. Atscript DB sets the two times by their types (epoch milliseconds), and `BooksController.onWrite` drops all four from a request. Nothing fills `createdBy` and `modifiedBy`: there are no users here. |
 | `__etag` with `@db.column.version.token` → `version: number.int` (2) | SAP CAP's ETag was a token it issued. Atscript DB counts the writes, and the form still refuses to save over someone else's change. |
 | `@db.default 0` and `@db.default 'EUR'` added (2) | SAP CAP filled its defaults; now the database does. `@meta.default` stays: the form starts with it. |
-| `@db.index.fulltext` on `title` (1) | SAP CAP answered OData's `$search`. Atscript DB searches a full-text index, which `asc db sync` creates in SQLite (FTS5), so the page's search box finds books by their titles. |
+| `@db.index.fulltext` on `title` (1) | SAP CAP answered OData's `$search`. Atscript DB searches a full-text index, which `asc db sync` creates in SQLite (FTS5), so the page's search box finds books by the words of their titles ([the search box](#how-the-parts-work)). |
 | The UI hints of step 2's `catalog.ui.as` (−1, +9): the form leaves out the key and the four audit fields, the widths of the title and the names, the author picker's single column, the message for a missing price | Steps 1 and 2 keep them in `catalog.ui.as`, next to a generated file they can't edit. This file is yours, so they sit in it, and step 3 has no `catalog.ui.as`. |
 
 Everything else stays as generated: the keys, labels, lengths and precision, the required fields and ranges of the
@@ -188,8 +188,17 @@ box shows.
   page reads the names of the codes on the screen from `/api/catalog/Authors` and `/api/catalog/Genres`, one query per
   dictionary and page, as in step 2. The books hold the codes only.
 - **The search box.** It sends `$search`, and Atscript DB looks the words up in the full-text index on `title`, which
-  SQLite keeps up to date on every write. SAP CAP's `$search` looked through every text field of a book; this one
-  finds books by their titles.
+  SQLite keeps up to date on every write. It finds less than SAP CAP's did. SAP CAP matched part of a word, in any
+  case, across a book's text fields and its author's name: `Emm` found Emma, and `austen` found Austen's three books.
+  The index matches whole words of the title, in any case, best match first: `emma` and `Pride and` find their books.
+  `Emm` finds nothing unless you type `Emm*` (a trailing `*` matches the start of a word; the box adds none), and
+  `austen` finds nothing, because author names aren't in the index: the Author filter finds an author's books. Words
+  aren't stemmed either (`prejudices` misses Prejudice); `@db.index.fulltext.language "english"` turns that on.
+  SQLite's built-in `trigram` tokenizer finds part of a word, from three characters on, without stemming: with that
+  language on the index, `createAdapter(file, { ftsTokenizers: { english: "trigram" } })` maps it to `trigram`
+  ([tokenizers](https://db.atscript.dev/adapters/sqlite#fulltext-tokenizers)). It's SQLite only, and this step
+  doesn't use it. PostgreSQL, MySQL and MongoDB match words their own way:
+  [full-text search](https://db.atscript.dev/search/).
 - **`@readonly` Authors** is an `AsDbReadableController`: no write endpoints. Genres too; they feed the genre picker.
 
 ## What this step doesn't cover
