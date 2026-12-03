@@ -12,9 +12,9 @@ service CatalogService {
 }
 
 // Labels, the pickers, and the texts shown for the keys: a table or a form reads all of it from the $metadata.
-// A key's text is its author's or genre's name, read through the association.
+// A book's text is its title; its author's and genre's keys take their names, read through the association.
 annotate CatalogService.Books with @title: 'Book' {
-  ID         @title: 'ID';
+  ID         @title: 'ID'     @Common.Text: title;
   title      @title: 'Title';
   stock      @title: 'Stock';
   price      @title: 'Price';

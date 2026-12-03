@@ -10,6 +10,7 @@ export interface Books {
     @meta.id
     @meta.label 'ID'
     @db.default.uuid
+    @ui.valueLabel 'title'
     ID: string.uuid
 
     @meta.label 'Created On'
@@ -37,6 +38,7 @@ export interface Books {
     @meta.label 'Title'
     @meta.required
     @expect.maxLength 111
+    @ui.dict.label
     title: string
 
     @meta.label 'Stock'

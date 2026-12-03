@@ -86,6 +86,7 @@
         </Annotation>
       </Annotations>
       <Annotations Target="CatalogService.Books/ID">
+        <Annotation Term="Common.Text" Path="title"/>
         <Annotation Term="Common.Label" String="ID"/>
         <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
       </Annotations>

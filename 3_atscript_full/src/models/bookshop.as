@@ -10,6 +10,7 @@ export interface Books {
     @meta.id
     @meta.label 'ID'
     @db.default.uuid
+    @ui.valueLabel 'title'
     @ui.form.hidden // was: nothing (a UI hint: the form leaves the key out)
     ID: string.uuid
 
@@ -42,6 +43,7 @@ export interface Books {
     @meta.label 'Title'
     @meta.required
     @expect.maxLength 111
+    @ui.dict.label
     @db.index.fulltext // was: nothing (SAP CAP answered OData's $search; the search box searches this index now)
     @ui.table.width '28ch' // was: nothing (a UI hint)
     title: string
