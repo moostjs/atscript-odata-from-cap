@@ -16,11 +16,12 @@ import {
 import { ValidatorError } from "@atscript/typescript/utils";
 import { HttpError, Post } from "@moostjs/event-http";
 
-import { Authors, BookRow, Books, BooksRestockParams, Genres } from "../models/bookshop.as";
+import { Authors, Books, BooksRestockParams, Genres } from "../models/bookshop.as";
 
-/** Books: read through the view BookRow (each book with its author's and genre's names), written to the table. */
-@TableController(BookRow, "api/catalog/Books")
-export class BooksController extends AsDbController<typeof BookRow> {
+/** Books, read and written. The page reads the names for the author and genre codes from Authors and Genres, whose
+ *  names bookshop.as marks as their dictionary labels (`@ui.dict.label`). */
+@TableController(Books, "api/catalog/Books")
+export class BooksController extends AsDbController<typeof Books> {
   /** SAP CAP's `managed` aspect ignored the audit fields a client sent: so does this server. Atscript DB sets the two
    *  times by their types; nothing fills the two users (nobody signs in).
    *  https://db.atscript.dev/http/customization#onwrite */
@@ -47,7 +48,7 @@ export class BooksController extends AsDbController<typeof BookRow> {
    *  before changing any, as SAP CAP's handler does: 404 for a deleted book, 400 past a stock of 9999.
    *  https://db.atscript.dev/http/actions */
   @Post("actions/restock")
-  @DbAction<typeof BookRow, ["stock"]>("restock", { label: "Restock", requiredFields: ["stock"] })
+  @DbAction<typeof Books, ["stock"]>("restock", { label: "Restock", requiredFields: ["stock"] })
   async restock(
     @DbActionRows() rows: (Pick<Books, "ID" | "stock"> | undefined)[],
     @InputForm(BooksRestockParams) params: BooksRestockParams,
