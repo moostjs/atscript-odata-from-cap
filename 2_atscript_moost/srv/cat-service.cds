@@ -2,8 +2,7 @@
 using my.bookshop as my from '../db/schema';
 
 service CatalogService {
-  // Each book with the names of its author and genre, the texts shown for the two keys
-  entity Books as projection on my.Books { *, author.name as authorName, genre.name as genreName } actions {
+  entity Books as projection on my.Books actions {
     @title: 'Restock'
     action restock(quantity : Integer @title: 'Quantity' @mandatory @assert.range: [1, 999]) returns Books;
   };
@@ -12,17 +11,16 @@ service CatalogService {
   @readonly entity Genres  as projection on my.Genres;
 }
 
-// Labels, the pickers, and the texts shown for the keys: a table or a form reads all of it from the $metadata
+// Labels, the pickers, and the texts shown for the keys: a table or a form reads all of it from the $metadata.
+// A key's text is its author's or genre's name, read through the association.
 annotate CatalogService.Books with @title: 'Book' {
   ID         @title: 'ID';
   title      @title: 'Title';
   stock      @title: 'Stock';
   price      @title: 'Price';
   currency   @title: 'Currency';
-  author     @title: 'Author' @Common: { Text: authorName, TextArrangement: #TextOnly };
-  genre      @title: 'Genre'  @Common: { Text: genreName, TextArrangement: #TextOnly, ValueListWithFixedValues };
-  authorName @title: 'Author name' @readonly;
-  genreName  @title: 'Genre name'  @readonly;
+  author     @title: 'Author' @Common: { Text: author.name, TextArrangement: #TextOnly };
+  genre      @title: 'Genre'  @Common: { Text: genre.name, TextArrangement: #TextOnly, ValueListWithFixedValues };
   modifiedAt @odata.etag; // the version token: a change made to an old copy of the book is refused
 }
 

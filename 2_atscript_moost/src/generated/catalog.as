@@ -68,16 +68,6 @@ export interface Books {
     @db.rel.FK
     genre_code?: Genres.code
 
-    @meta.label 'Author name'
-    @meta.readonly
-    @db.default.store
-    authorName?: string
-
-    @meta.label 'Genre name'
-    @meta.readonly
-    @db.default.store
-    genreName?: string
-
     @db.column.version
     @db.column.version.token
     __etag: string
@@ -103,6 +93,7 @@ export interface Authors {
     @meta.label 'Name'
     @meta.required
     @expect.maxLength 111
+    @ui.dict.label 'text'
     name: string
 
     @db.rel.from
@@ -120,6 +111,7 @@ export interface Genres {
 
     @meta.label 'Genre'
     @expect.maxLength 111
+    @ui.dict.label 'text'
     name?: string
 }
 
@@ -130,7 +122,3 @@ export interface BooksRestockParams {
     @expect.max 999
     quantity: number.int.int32
 }
-
-// Not expressed in these types (2):
-// - CatalogService.Books/author_ID: text authorName (a pick of the value help does not fill the text, which would then go stale (the value list does not return it))
-// - CatalogService.Books/genre_code: text genreName (a pick of the value help does not fill the text, which would then go stale (the value list does not return it))
