@@ -18,6 +18,7 @@ export interface Books {
     createdAt?: string.isoDate
 
     @meta.label 'Created By'
+    @meta.description "User's unique ID"
     @meta.readonly
     @db.default.store
     createdBy?: string
@@ -28,6 +29,7 @@ export interface Books {
     modifiedAt?: string.isoDate
 
     @meta.label 'Changed By'
+    @meta.description "User's unique ID"
     @meta.readonly
     @db.default.store
     modifiedBy?: string

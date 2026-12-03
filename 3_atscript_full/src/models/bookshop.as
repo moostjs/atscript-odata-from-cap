@@ -20,6 +20,7 @@ export interface Books {
     createdAt?: number.timestamp.created // was: string.isoDate
 
     @meta.label 'Created By'
+    @meta.description "User's unique ID"
     @meta.readonly
     // was: @db.default.store (SAP CAP put the user here)
     @ui.form.hidden // was: nothing
@@ -32,6 +33,7 @@ export interface Books {
     modifiedAt?: number.timestamp.updated // was: string.isoDate
 
     @meta.label 'Changed By'
+    @meta.description "User's unique ID"
     @meta.readonly
     // was: @db.default.store (SAP CAP put the user here)
     @ui.form.hidden // was: nothing
