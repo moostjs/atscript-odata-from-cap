@@ -4,7 +4,7 @@ A small bookshop built with the SAP Cloud Application Programming Model (SAP CAP
 [Atscript](https://atscript.dev) one step at a time. Each folder is one step, and each one runs on its own. The page
 is the same in all three: a list of books with a search box, filters and sorting, and each book's author and genre by
 name; a form to create and edit a book (with a genre picker, an author picker and the server's messages at the
-fields); a Restock button on each book; and a list of authors.
+fields); a Restock button on each book, whose dialog names the book by its title; and a list of authors.
 
 | Step | Folder | The page talks to | Data and logic | SAP CAP |
 | --- | --- | --- | --- | --- |

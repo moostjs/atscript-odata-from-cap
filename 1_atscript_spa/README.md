@@ -48,10 +48,10 @@ does. `pnpm check` type-checks the page.
 
 Everything the screens show comes from the `$metadata`, through the generated types: the labels (`@title`), the
 lengths and the decimal precision, the genre dropdown (`@Common.ValueListWithFixedValues`), the author picker
-(`@cds.odata.valuelist`), the names shown for the author and the genre (`@Common.Text`), the defaults (a stock of 0,
-`EUR`), the required fields (`@mandatory`) and the ranges (`@assert.range`), the ETag of each book (`@odata.etag`),
-and the bound action `restock`. The form checks the required fields and the ranges before it sends;
-`src/models/catalog.ui.as` words the message for a missing price.
+(`@cds.odata.valuelist`), the author's and genre's names and the book's title shown for their keys (`@Common.Text`),
+the defaults (a stock of 0, `EUR`), the required fields (`@mandatory`) and the ranges (`@assert.range`), the ETag of
+each book (`@odata.etag`), and the bound action `restock`. The form checks the required fields and the ranges before
+it sends; `src/models/catalog.ui.as` words the message for a missing price.
 
 - **The rule.** `srv/cat-service.js` refuses a second book with the same title by the same author, with
   `req.error(400, …, "title")`. The browser client puts the message at the field it names, so the form shows it under
@@ -67,6 +67,9 @@ and the bound action `restock`. The form checks the required fields and the rang
   `name`), so Atscript UI shows a name wherever a code shows: in the table, the filter chips and the form. It reads
   the names of the codes on the screen in one lookup per dictionary and page. The projection adds no name fields,
   and `src/models/catalog.ui.as` has no hints for them.
+- **The book's title in the Restock dialog.** The book's key has a text too: `ID @Common.Text: title`. The generator
+  makes the title the dictionary label of `Books` (`@ui.dict.label` on `title`), and an action names the books it runs
+  on by it: the Restock dialog shows `Emma (b7e2d4a0-…)`, not the bare key.
 
 ## What this step doesn't cover
 

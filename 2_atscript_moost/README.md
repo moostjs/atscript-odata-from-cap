@@ -56,7 +56,8 @@ Unchanged: `db/`, `srv/`, the generated types, and every screen and component of
 - **The action.** `BooksBase.op_restock` in the generated controllers module is a db action on rows: it reads each
   book's ETag and calls the service's `restock` with it, with the parameters validated against
   `BooksRestockParams`. `BooksController` extends `BooksBase`. Atscript UI reads the action from the books' `/meta`
-  and shows the same Restock button as in step 1.
+  and shows the same Restock button as in step 1. Its dialog names the book by its title, `Emma (b7e2d4a0-…)`:
+  SAP CAP's `ID @Common.Text: title` made the title the dictionary label of the generated `Books` (`@ui.dict.label`).
 - **The names of the author and the genre.** The generated `Authors` and `Genres` carry SAP CAP's names as their
   dictionary labels (`@ui.dict.label`), as in step 1. The page reads the names of the codes on the screen from
   `/api/catalog/Authors` and `/api/catalog/Genres`, one query per dictionary and page, and shows them in the table,

@@ -55,11 +55,11 @@ all there. Each line changed since carries a `// was: …` comment. The whole ch
 -@db.space 'catalog'
 +// was: @db.space 'catalog'
  @meta.label 'Book'
-@@ -12,2 +12,3 @@
-     @db.default.uuid
+@@ -13,2 +13,3 @@
+     @ui.valueLabel 'title'
 +    @ui.form.hidden // was: nothing (a UI hint: the form leaves the key out)
      ID: string.uuid
-@@ -16,4 +17,5 @@
+@@ -17,4 +18,5 @@
      @meta.readonly
 -    @db.default.store
 -    createdAt?: string.isoDate
@@ -67,13 +67,13 @@ all there. Each line changed since carries a `// was: …` comment. The whole ch
 +    @ui.form.hidden // was: nothing (a UI hint: the form leaves the four audit fields out)
 +    createdAt?: number.timestamp.created // was: string.isoDate
  
-@@ -21,3 +23,4 @@
+@@ -23,3 +25,4 @@
      @meta.readonly
 -    @db.default.store
 +    // was: @db.default.store (SAP CAP put the user here)
 +    @ui.form.hidden // was: nothing
      createdBy?: string
-@@ -26,4 +29,5 @@
+@@ -28,4 +31,5 @@
      @meta.readonly
 -    @db.default.store
 -    modifiedAt?: string.isoDate
@@ -81,62 +81,62 @@ all there. Each line changed since carries a `// was: …` comment. The whole ch
 +    @ui.form.hidden // was: nothing
 +    modifiedAt?: number.timestamp.updated // was: string.isoDate
  
-@@ -31,3 +35,4 @@
+@@ -34,3 +38,4 @@
      @meta.readonly
 -    @db.default.store
 +    // was: @db.default.store (SAP CAP put the user here)
 +    @ui.form.hidden // was: nothing
      modifiedBy?: string
-@@ -37,2 +42,4 @@
-     @expect.maxLength 111
+@@ -41,2 +46,4 @@
+     @ui.dict.label
 +    @db.index.fulltext // was: nothing (SAP CAP answered OData's $search; the search box searches this index now)
 +    @ui.table.width '28ch' // was: nothing (a UI hint)
      title: string
-@@ -41,2 +48,3 @@
+@@ -45,2 +52,3 @@
      @meta.default '0'
 +    @db.default 0 // was: nothing (the service filled its DefaultValue)
      @expect.min 0
-@@ -47,2 +55,3 @@
+@@ -51,2 +59,3 @@
      @db.column.precision 9, 2
 +    @expect.message 'Enter a price' // was: nothing (a UI hint: a missing price in plain words)
      price: decimal
-@@ -51,2 +60,3 @@
+@@ -55,2 +64,3 @@
      @meta.default 'EUR'
 +    @db.default 'EUR' // was: nothing (the service filled its DefaultValue)
      @expect.maxLength 3
-@@ -56,3 +66,3 @@
+@@ -60,3 +70,3 @@
      @ui.valueHelp Authors, 'ID'
 -    @ui.valueHelp.column 'ID'
 +    // was: @ui.valueHelp.column 'ID' (the author picker lists names only)
      @ui.valueHelp.column 'name'
-@@ -71,4 +81,4 @@
+@@ -75,4 +85,4 @@
      @db.column.version
 -    @db.column.version.token
 -    __etag: string
 +    // was: @db.column.version.token
 +    version: number.int // was: __etag: string
  
-@@ -84,3 +94,3 @@
+@@ -88,3 +98,3 @@
  @db.table 'Authors'
 -@db.space 'catalog'
 +// was: @db.space 'catalog'
  @meta.label 'Author'
-@@ -96,2 +106,3 @@
+@@ -100,2 +110,3 @@
      @ui.dict.label 'text'
 +    @ui.table.width '24ch' // was: nothing (a UI hint: "Arthur Conan Doyle" in full)
      name: string
-@@ -103,3 +114,3 @@
+@@ -107,3 +118,3 @@
  @db.table 'Genres'
 -@db.space 'catalog'
 +// was: @db.space 'catalog'
  @meta.label 'Genre'
-@@ -114,2 +125,3 @@
+@@ -118,2 +129,3 @@
      @ui.dict.label 'text'
 +    @ui.table.width '16ch' // was: nothing (a UI hint: a genre's name in full)
      name?: string
 ```
 
-Of the copy's 100 lines of code, 12 went and 15 came, in six groups:
+Of the copy's 104 lines of code, 12 went and 15 came, in six groups:
 
 | Change | Why |
 | --- | --- |
@@ -148,9 +148,11 @@ Of the copy's 100 lines of code, 12 went and 15 came, in six groups:
 | The UI hints of step 2's `catalog.ui.as` (−1, +9): the form leaves out the key and the four audit fields, the widths of the title and the names, the author picker's single column, the message for a missing price | Steps 1 and 2 keep them in `catalog.ui.as`, next to a generated file they can't edit. This file is yours, so they sit in it, and step 3 has no `catalog.ui.as`. |
 
 Everything else stays as generated: the keys, labels, lengths and precision, the required fields and ranges of the
-`.cds` model (`@mandatory`, `@assert.range`), the value helps, which name `Authors` and `Genres`, now the tables of
-this file, and their dictionary labels (`@ui.dict.label` on the names, from SAP CAP's `author.name` and `genre.name`),
-so the page still shows names for the codes.
+`.cds` model (`@mandatory`, `@assert.range`), the description SAP CAP's `User` type gives `createdBy` and
+`modifiedBy` (`@meta.description`), the value helps, which name `Authors` and `Genres`, now the tables of this file,
+and the dictionary labels (`@ui.dict.label`): the names of the authors and genres, from SAP CAP's `author.name` and
+`genre.name`, so the page still shows names for the codes, and the books' titles, from SAP CAP's
+`ID @Common.Text: title`, so the Restock dialog still names a book by its title.
 
 ## What changed from step 2
 
@@ -180,7 +182,8 @@ box shows.
   with `@InputForm(BooksRestockParams)`, the parameters type that came with the copy. It gets the books with their
   stock (`@DbActionRows()`, `requiredFields`) and adds the quantity to each. Like SAP CAP's handler, it answers 404
   for a deleted book and refuses a stock past 9999, after checking every book and before changing any. Atscript UI
-  reads it from the books' `/meta`, so the page shows the same Restock button and form.
+  reads it from the books' `/meta`, so the page shows the same Restock button and form, and the dialog names the book
+  by its title, `Emma (b7e2d4a0-…)`.
 - **The names of the author and the genre.** `Authors` and `Genres` keep their dictionary labels from the copy. The
   page reads the names of the codes on the screen from `/api/catalog/Authors` and `/api/catalog/Genres`, one query per
   dictionary and page, as in step 2. The books hold the codes only.
