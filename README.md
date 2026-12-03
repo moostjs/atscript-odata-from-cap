@@ -2,9 +2,9 @@
 
 A small bookshop built with the SAP Cloud Application Programming Model (SAP CAP), moved to
 [Atscript](https://atscript.dev) one step at a time. Each folder is one step, and each one runs on its own. The page
-is the same in all three: a list of books with filters and sorting, a form to create and edit a book (with a genre
-picker, an author picker and the server's messages at the fields), a Restock button on each book, and a list of
-authors.
+is the same in all three: a list of books with a search box, filters and sorting, and each book's author and genre by
+name; a form to create and edit a book (with a genre picker, an author picker and the server's messages at the
+fields); a Restock button on each book; and a list of authors.
 
 | Step | Folder | The page talks to | Data and logic | SAP CAP |
 | --- | --- | --- | --- | --- |
@@ -18,8 +18,8 @@ authors.
 - **Step 2** puts a [Moost](https://moost.org) server between the page and SAP CAP. The page talks to the server at
   `/api/catalog/...`, the server calls SAP CAP. That's where your own users and rules can go.
 - **Step 3** drops SAP CAP. The generated types become tables of their own after a small, commented change, and
-  [Atscript DB](https://db.atscript.dev) keeps them in SQLite. The server keeps the URLs of step 2, so the page
-  doesn't change.
+  [Atscript DB](https://db.atscript.dev) keeps them in SQLite, with a full-text index on the titles for the search
+  box. The server keeps the URLs of step 2, so the page doesn't change.
 
 The migration guide is written around this repo: [Migrating from SAP CAP](https://odata.atscript.dev/from-cap/).
 

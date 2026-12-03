@@ -57,14 +57,14 @@ Unchanged: `db/`, `srv/`, the generated types, and every screen and component of
   book's ETag and calls the service's `restock` with it, with the parameters validated against
   `BooksRestockParams`. `BooksController` extends `BooksBase`. Atscript UI reads the action from the books' `/meta`
   and shows the same Restock button as in step 1.
+- **The names of the author and the genre.** The generated `Authors` and `Genres` carry SAP CAP's names as their
+  dictionary labels (`@ui.dict.label`), as in step 1. The page reads the names of the codes on the screen from
+  `/api/catalog/Authors` and `/api/catalog/Genres`, one query per dictionary and page, and shows them in the table,
+  the filter chips and the form.
 - **Your users and rules.** The server signs in its own users (see the comment in `src/server/main.ts`) and calls
   SAP CAP as one technical user (`init: basicAuth(…)` in `src/server/space.ts`; this service asks for no login).
   Rules of your own go on the controllers in `src/server/controllers.ts`: hooks such as `onWrite` and
   `transformFilter`, and guards.
-
-`pnpm check` warns, once per type the hints change, that an `annotate` block "applies only in builds including this
-file". It's expected: the generated `catalog.as` uses these types and can't import your blocks, so
-`src/server/space.ts` imports them before the types are used.
 
 ## What this step doesn't cover
 

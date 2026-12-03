@@ -41,20 +41,17 @@ Copying this folder out of the repository? pnpm 10 builds native packages only w
 | [`vite.config.ts`](vite.config.ts) | Vite, the `/odata` proxy for development, and the build into `app/` |
 
 After a change to the service, run `pnpm generate` while SAP CAP is running (`pnpm dev`): it saves the `$metadata` into
-`src/generated/` again, and the types follow. Commit the result. With SAP CAP on another port, run the script's two
-commands with that URL.
-
-`pnpm check` type-checks the page. It warns, once per type the hints change, that an `annotate` block "applies only in
-builds including this file". It's expected: the generated `catalog.as` uses these types and can't import your blocks,
-so `src/api.ts` imports them before the types are used.
+`src/generated/` again, and the types follow. Commit the result. The script finds SAP CAP at `PORT`, as `pnpm dev`
+does. `pnpm check` type-checks the page.
 
 ## What the page gets from SAP CAP
 
 Everything the screens show comes from the `$metadata`, through the generated types: the labels (`@title`), the
 lengths and the decimal precision, the genre dropdown (`@Common.ValueListWithFixedValues`), the author picker
-(`@cds.odata.valuelist`), the defaults (a stock of 0, `EUR`), the required fields (`@mandatory`) and the ranges
-(`@assert.range`), the ETag of each book (`@odata.etag`), and the bound action `restock`. The form checks the
-required fields and the ranges before it sends; `src/models/catalog.ui.as` words the message for a missing price.
+(`@cds.odata.valuelist`), the names shown for the author and the genre (`@Common.Text`), the defaults (a stock of 0,
+`EUR`), the required fields (`@mandatory`) and the ranges (`@assert.range`), the ETag of each book (`@odata.etag`),
+and the bound action `restock`. The form checks the required fields and the ranges before it sends;
+`src/models/catalog.ui.as` words the message for a missing price.
 
 - **The rule.** `srv/cat-service.js` refuses a second book with the same title by the same author, with
   `req.error(400, …, "title")`. The browser client puts the message at the field it names, so the form shows it under
@@ -64,10 +61,12 @@ required fields and the ranges before it sends; `src/models/catalog.ui.as` words
   `BooksRestockParams`). It posts `Books(ID=<ID>)/CatalogService.restock` with the book's ETag. The page has no code
   for it. In your own code, the generated handle types the call:
   `odata.call(ops.Books.restock, { row, params: { quantity: 5 } })`, with `ops` from `src/generated/catalog.model.gen.ts`.
-- **The names of the author and the genre.** Atscript UI shows a key with a text from a field of the same row. So the
-  service's projection adds `authorName` and `genreName` (`author.name as authorName`), and `@Common.Text` points at
-  them. SAP CAP's value lists don't return these names, so the generator leaves the texts out (it says so at the end
-  of `catalog.as`), and `src/models/catalog.ui.as` adds them back: `@ui.valueLabel` and `@ui.valueHelp.fill`.
+- **The names of the author and the genre.** `srv/cat-service.cds` gives each code its text the SAP CAP way, through
+  the association: `author @Common.Text: author.name` (`Path="author/name"` in the `$metadata`), and the same for
+  `genre`. The generator makes these names the dictionary labels of `Authors` and `Genres` (`@ui.dict.label` on
+  `name`), so Atscript UI shows a name wherever a code shows: in the table, the filter chips and the form. It reads
+  the names of the codes on the screen in one lookup per dictionary and page. The projection adds no name fields,
+  and `src/models/catalog.ui.as` has no hints for them.
 
 ## What this step doesn't cover
 
