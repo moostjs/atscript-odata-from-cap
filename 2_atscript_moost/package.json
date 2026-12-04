@@ -47,7 +47,7 @@
     "@moostjs/vite": "0.7.14",
     "@sap/cds": "^10.2.2",
     "@tanstack/vue-virtual": "^3.13.26",
-    "@uniqu/core": "0.4.1",
+    "@uniqu/core": "0.4.2",
     "@vueuse/core": "^14.3.0",
     "@wooksjs/event-core": "0.8.9",
     "@wooksjs/event-http": "0.8.9",
