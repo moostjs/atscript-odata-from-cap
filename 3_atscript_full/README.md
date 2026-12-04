@@ -196,7 +196,7 @@ box shows.
   aren't stemmed either (`prejudices` misses Prejudice); `@db.index.fulltext.language "english"` turns that on.
   SQLite's built-in `trigram` tokenizer finds part of a word, from three characters on, without stemming: with that
   language on the index, `createAdapter(file, { ftsTokenizers: { english: "trigram" } })` maps it to `trigram`
-  ([tokenizers](https://db.atscript.dev/adapters/sqlite#fulltext-tokenizers)). It's SQLite only, and this step
+  ([tokenizers](https://db.atscript.dev/adapters/sqlite#fulltext-trigram)). It's SQLite only, and this step
   doesn't use it. PostgreSQL, MySQL and MongoDB match words their own way:
   [full-text search](https://db.atscript.dev/search/).
 - **`@readonly` Authors** is an `AsDbReadableController`: no write endpoints. Genres too; they feed the genre picker.
