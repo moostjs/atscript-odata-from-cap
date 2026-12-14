@@ -23,6 +23,7 @@ const key: Row = { ID: props.id };
 const form = shallowRef<{ def: FormDef; formData: { value: Row } }>();
 const asForm = ref<AsFormExposed<{ value: Row }> | null>(null);
 const errors = ref<Record<string, string>>({});
+const saving = ref(false);
 const title = computed(() => (creating ? "New book" : String(form.value?.formData.value.title ?? "")));
 
 async function read(): Promise<Row> {
@@ -45,6 +46,7 @@ load().catch((error) => toast("bad", "Could not open the book", errorText(error)
 
 async function save(data: unknown) {
   errors.value = {};
+  saving.value = true;
   try {
     if (creating) {
       const { insertedId } = await entry.client.insert(data as Row);
@@ -67,6 +69,8 @@ async function save(data: unknown) {
     } else {
       toast("bad", "Could not save the book", errorText(error));
     }
+  } finally {
+    saving.value = false;
   }
 }
 
@@ -82,7 +86,8 @@ async function reread() {
       <h2>{{ title }}</h2>
       <button type="button" class="c8-flat btn btn-square" aria-label="Close" @click="emit('close')"><span class="i-as-close" /></button>
     </header>
-    <AsForm v-if="form" ref="asForm" class="sheet-form" :def="form.def" :form-data="form.formData" :types :errors track-changes hide-root-title @submit="save">
+    <!-- loading: the form is busy while the save runs, so it can't be sent twice, and keyboard focus returns where it was -->
+    <AsForm v-if="form" ref="asForm" class="sheet-form" :def="form.def" :form-data="form.formData" :types :errors :loading="saving" track-changes hide-root-title @submit="save">
       <template #form.submit>
         <footer class="sheet-ft">
           <button type="button" class="c8-flat btn" @click="emit('close')">Cancel</button>
