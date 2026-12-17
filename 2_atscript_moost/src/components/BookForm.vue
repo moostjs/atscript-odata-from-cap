@@ -54,7 +54,7 @@ async function save(data: unknown) {
       return emit("saved", insertedId);
     }
     const patch = asForm.value!.getPatch();
-    if (Object.keys(patch).length === 0) return;
+    if (Object.keys(patch).length === 0) return toast("good", "Nothing to save", "No field has changed."); // getPatch() is empty when no field changed
     await entry.client.update({ ...patch, ...key });
     emit("saved");
     asForm.value!.rebaseOnto({ value: await read() }); // the new version, for the next save
