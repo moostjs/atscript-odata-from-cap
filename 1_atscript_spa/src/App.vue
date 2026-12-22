@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The shell: a header with the two screens, the routed screen, and the toasts that report saves and actions.
-import VuAppToasts from "vunor/AppToasts";
+import VuAppToasts from "@vunor/vue/AppToasts";
 </script>
 
 <template>

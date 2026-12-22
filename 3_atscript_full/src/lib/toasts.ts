@@ -1,9 +1,9 @@
 // The outcome of every save and action, in the server's words where it sent some.
 import { ClientError } from "@atscript/db-client";
 import type { ActionResult, TVueTableActionInfo } from "@atscript/vue-table";
-import { useAppToasts } from "vunor";
+import { useAppToasts } from "@vunor/vue";
 
-const { create } = useAppToasts(); // vunor's toasts, shown by <VuAppToasts> in App.vue
+const { create } = useAppToasts(); // @vunor/vue's toasts, shown by <VuAppToasts> in App.vue
 
 /** A toast, good or bad; a failure stays until it is dismissed. */
 export function toast(tone: "good" | "bad", title: string, message = ""): void {
