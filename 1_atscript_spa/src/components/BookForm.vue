@@ -2,13 +2,16 @@
 // One book in a form beside the table, built from the books' metadata; the id "new" creates one. A save sends only the
 // changed fields, with the book's version where it has one: if someone changed the book since, the save is refused,
 // and the form reads it again with the user's edits on top. A message the server puts on a field shows at that field.
+// Leaving unsaved edits asks first (lib/leave-guard.ts).
 // https://ui.atscript.dev/forms/canonical-example
 import { ClientError, VersionMismatchError } from "@atscript/db-client";
 import { FORM_ERROR_KEY, getMetaEntry, validatorErrorsToMap, type FormDef } from "@atscript/ui";
 import { AsForm, createAsFormDef, createDefaultTypes, type AsFormExposed } from "@atscript/vue-form";
+import { useTableContext } from "@atscript/vue-table";
 import { computed, ref, shallowRef } from "vue";
 
 import { urls } from "../api";
+import { useLeaveGuard } from "../lib/leave-guard";
 import { errorText, toast } from "../lib/toasts";
 
 type Row = Record<string, unknown>;
@@ -25,6 +28,12 @@ const asForm = ref<AsFormExposed<{ value: Row }> | null>(null);
 const errors = ref<Record<string, string>>({});
 const saving = ref(false);
 const title = computed(() => (creating ? "New book" : String(form.value?.formData.value.title ?? "")));
+
+const { state } = useTableContext(); // the table beside the form lends its confirm dialog
+useLeaveGuard(
+  () => asForm.value?.isDirty,
+  () => state.prompt("Leave this book without saving your changes?", { confirmButton: "Leave", cancelButton: "Stay" }),
+);
 
 async function read(): Promise<Row> {
   const row = await entry.client.one(key);
@@ -51,6 +60,7 @@ async function save(data: unknown) {
     if (creating) {
       const { insertedId } = await entry.client.insert(data as Row);
       toast("good", "Book created");
+      asForm.value!.rebase(); // nothing unsaved is left
       return emit("saved", insertedId);
     }
     const patch = asForm.value!.getPatch();
