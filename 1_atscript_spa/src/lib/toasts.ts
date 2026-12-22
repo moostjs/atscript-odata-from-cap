@@ -19,6 +19,7 @@ export function errorText(error: unknown): string {
 /** A table action settled (Restock): what ran, and the message of a failure. */
 export function actionToast(action: TVueTableActionInfo, result: ActionResult): void {
   const label = action.label ?? action.name;
+  if (!result.ok && action.inputForm) return; // its dialog stays open and shows why
   if (!result.ok) return toast("bad", `${label} failed`, errorText(result.error));
   const failed = result.kind === "backend" ? (result.target?.summary?.failed ?? []) : [];
   if (failed.length) return toast("bad", `${label} failed`, failed.map((row) => row.reason).join(" · "));
