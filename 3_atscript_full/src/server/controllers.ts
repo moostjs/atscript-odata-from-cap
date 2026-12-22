@@ -1,6 +1,7 @@
 // One controller per table, at the URLs of step 2, so the page doesn't change. Each serves Atscript DB's REST
 // endpoints (/meta, /query, /one, writes) over SQLite. What SAP CAP did in its handlers is code of these classes now.
 // https://db.atscript.dev/http/
+import { $inc } from "@atscript/db/ops";
 import {
   AsDbController,
   AsDbReadableController,
@@ -45,21 +46,21 @@ export class BooksController extends AsDbController<typeof Books> {
 
   /** SAP CAP's bound action restock, as a db action: Atscript UI shows it on each row with a BooksRestockParams form,
    *  as in step 2. The books come with the fields in requiredFields (a deleted one as undefined). It checks every book
-   *  before changing any, as SAP CAP's handler does: 404 for a deleted book, 400 past a stock of 9999.
-   *  https://db.atscript.dev/http/actions */
+   *  before changing any, as SAP CAP's handler does: 404 for a deleted book, 400 past a stock of 9999. `$inc` adds in
+   *  the database, so two restocks at once both count.
+   *  https://db.atscript.dev/http/actions, https://db.atscript.dev/api/update-patch#field-ops */
   @Post("actions/restock")
   @DbAction<typeof Books, ["stock"]>("restock", { label: "Restock", requiredFields: ["stock"] })
   async restock(
     @DbActionRows() rows: (Pick<Books, "ID" | "stock"> | undefined)[],
     @InputForm(BooksRestockParams) params: BooksRestockParams,
   ) {
-    const books = rows.map((row) => {
+    const ids = rows.map((row) => {
       if (!row) throw notFoundError();
-      const stock = (row.stock ?? 0) + params.quantity;
-      if (stock > 9999) throw new HttpError(400, "Stock can't go above 9999");
-      return { ID: row.ID, stock };
+      if ((row.stock ?? 0) + params.quantity > 9999) throw new HttpError(400, "Stock can't go above 9999");
+      return row.ID;
     });
-    for (const book of books) await this.table.updateOne(book);
+    for (const ID of ids) await this.table.updateOne({ ID, stock: $inc(params.quantity) });
   }
 }
 
