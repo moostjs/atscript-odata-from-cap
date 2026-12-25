@@ -13,7 +13,7 @@ const { state } = useTableContext();
   <div class="toolbar">
     <label v-if="state.tableDef.value?.searchable" class="search">
       <span class="i-as-search" aria-hidden="true" />
-      <input v-model="state.searchTerm.value" type="search" placeholder="Search" />
+      <input v-model="state.searchTerm.value" type="search" placeholder="Search" class="placeholder:text-current/65" />
     </label>
     <AsFilters />
     <button type="button" class="c8-flat btn" @click="state.showConfigDialog('filters')">+ Filter</button>
