@@ -86,7 +86,9 @@ async function save(data: unknown) {
 
 /** The book changed through something else (an action): its new values, the user's edits kept. */
 async function reread() {
-  if (!creating) asForm.value?.rebaseOnto({ value: await read() }, { conflict: "ours" });
+  if (creating) return;
+  asForm.value?.rebaseOnto({ value: await read() }, { conflict: "ours" });
+  errors.value = {}; // they were about the book before; the next save tells what is still wrong
 }
 </script>
 

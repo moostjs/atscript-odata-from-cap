@@ -20,7 +20,7 @@ export default defineConfig({
           name: "catalog",
           metadata: "generated/catalog.xml",
           // src/generated/catalog.controllers.gen.ts: BooksBase serves Books with its bound action restock as a db action.
-          // https://odata.atscript.dev/guide/operations#the-controllers-module
+          // https://odata.atscript.dev/guide/operations-server#the-controllers-module
           controllers: { writable: ["Books"] },
         },
       ],

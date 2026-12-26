@@ -25,3 +25,5 @@ main { flex: 1; padding: 16px; }
 .sheet-ft { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; margin: 8px -16px 0; padding: 10px 16px; border-top-width: 1px; background: inherit; }
 
 .toast-root { border-left: 4px solid rgb(var(--current-hl)); }
+/* On a narrow screen at the top, clear of the form's buttons */
+@media (max-width: 1023px) { .toasts-viewport { --viewport-padding: 12px; top: env(safe-area-inset-top); bottom: auto; } }

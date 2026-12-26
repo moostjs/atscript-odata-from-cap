@@ -9,7 +9,7 @@ import { BooksBase } from "../generated/catalog.controllers.gen";
 /** Books, read and written. The generated base adds the service's bound action restock as a db action, which
  *  Atscript UI shows on each row, with a form for its quantity. SAP CAP still runs its own handler and checks
  *  on every write; your own rules go here too, as hooks (onWrite, transformFilter, …) and guards on this class.
- *  https://odata.atscript.dev/guide/operations#the-controllers-module */
+ *  https://odata.atscript.dev/guide/operations-server#the-controllers-module */
 @TableController(catalog.Books, "api/catalog/Books")
 export class BooksController extends BooksBase {}
 
