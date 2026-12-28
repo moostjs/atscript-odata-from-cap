@@ -107,36 +107,40 @@ all there. Each line changed since carries a `// was: …` comment. The whole ch
 @@ -60,3 +70,3 @@
      @ui.valueHelp Authors, 'ID'
 -    @ui.valueHelp.column 'ID'
-+    // was: @ui.valueHelp.column 'ID' (the author picker lists names only)
++    // was: @ui.valueHelp.column 'ID' (the Author filter lists names only)
      @ui.valueHelp.column 'name'
-@@ -75,4 +85,4 @@
+@@ -71,2 +81,3 @@
+     @ui.type 'select'
++    @ui.table.width '12ch' // was: nothing (a UI hint: room for Restock beside an open book)
+     @db.rel.FK
+@@ -75,4 +86,4 @@
      @db.column.version
 -    @db.column.version.token
 -    __etag: string
 +    // was: @db.column.version.token
 +    version: number.int // was: __etag: string
  
-@@ -88,3 +98,3 @@
+@@ -88,3 +99,3 @@
  @db.table 'Authors'
 -@db.space 'catalog'
 +// was: @db.space 'catalog'
  @meta.label 'Author'
-@@ -100,2 +110,3 @@
+@@ -100,2 +111,3 @@
      @ui.dict.label 'text'
 +    @ui.table.width '24ch' // was: nothing (a UI hint: "Arthur Conan Doyle" in full)
      name: string
-@@ -107,3 +118,3 @@
+@@ -107,3 +119,3 @@
  @db.table 'Genres'
 -@db.space 'catalog'
 +// was: @db.space 'catalog'
  @meta.label 'Genre'
-@@ -118,2 +129,3 @@
+@@ -118,2 +130,3 @@
      @ui.dict.label 'text'
 +    @ui.table.width '16ch' // was: nothing (a UI hint: a genre's name in full)
      name?: string
 ```
 
-Of the copy's 104 lines of code, 12 went and 15 came, in six groups:
+Of the copy's 104 lines of code, 12 went and 16 came, in six groups:
 
 | Change | Why |
 | --- | --- |
@@ -145,7 +149,7 @@ Of the copy's 104 lines of code, 12 went and 15 came, in six groups:
 | `__etag` with `@db.column.version.token` → `version: number.int` (2) | SAP CAP's ETag was a token it issued. Atscript DB counts the writes, and the form still refuses to save over someone else's change. |
 | `@db.default 0` and `@db.default 'EUR'` added (2) | SAP CAP filled its defaults; now the database does. `@meta.default` stays: the form starts with it. |
 | `@db.index.fulltext` on `title` (1) | SAP CAP answered OData's `$search`. Atscript DB searches a full-text index, which `asc db sync` creates in SQLite (FTS5), so the page's search box finds books by the words of their titles ([the search box](#how-the-parts-work)). |
-| The UI hints of step 2's `catalog.ui.as` (−1, +9): the form leaves out the key and the four audit fields, the widths of the title and the names, the author picker's single column, the message for a missing price | Steps 1 and 2 keep them in `catalog.ui.as`, next to a generated file they can't edit. This file is yours, so they sit in it, and step 3 has no `catalog.ui.as`. |
+| The UI hints of step 2's `catalog.ui.as` (−1, +10): the form leaves out the key and the four audit fields, the widths of the title, the genre and the names, the Author filter's single column, the message for a missing price | Steps 1 and 2 keep them in `catalog.ui.as`, next to a generated file they can't edit. This file is yours, so they sit in it, and step 3 has no `catalog.ui.as`. |
 
 Everything else stays as generated: the keys, labels, lengths and precision, the required fields and ranges of the
 `.cds` model (`@mandatory`, `@assert.range`), the description SAP CAP's `User` type gives `createdBy` and

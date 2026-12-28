@@ -1,4 +1,4 @@
-// The app's UI hints over the generated types: the author picker's columns, what the form leaves out, column widths,
+// The app's UI hints over the generated types: the Author filter's columns, what the form leaves out, column widths,
 // and the message for a missing price. The blocks change the types in place; api.ts imports this file once, before the
 // types are used. The names shown for the author and genre keys need no hint: SAP CAP's texts (`author.name`) made
 // them the dictionary labels of Authors and Genres in catalog.as (`@ui.dict.label`).
@@ -6,7 +6,7 @@
 import { Authors, Books, Genres } from '../generated/catalog'
 
 annotate Books {
-    @ui.valueHelp.column 'name' // the author picker lists names only: it replaces the generated ID and name columns
+    @ui.valueHelp.column 'name' // the Author filter lists names only: it replaces the generated ID and name columns
     author_ID
 
     @ui.form.hidden
@@ -26,6 +26,9 @@ annotate Books {
 
     @ui.table.width '28ch'
     title
+
+    @ui.table.width '12ch' // room for Restock beside an open book
+    genre_code
 
     @expect.message 'Enter a price' // a missing price in plain words: SAP CAP's @mandatory made it required
     price

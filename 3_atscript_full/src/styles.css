@@ -9,7 +9,7 @@ body { font: 14px/1.45 system-ui, sans-serif; }
 
 main { flex: 1; padding: 16px; }
 .screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
-.screen.with-form { grid-template-columns: minmax(0, 1fr) 360px; }
+.screen.with-form { grid-template-columns: minmax(0, 1fr) 320px; }
 .card { border-width: 1px; border-radius: 10px; overflow: hidden; }
 
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border-bottom-width: 1px; }
@@ -23,6 +23,15 @@ main { flex: 1; padding: 16px; }
 .sheet-hd h2 { font-size: 16px; font-weight: 600; }
 .sheet-form { overflow: auto; padding: 8px 16px 0; }
 .sheet-ft { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; margin: 8px -16px 0; padding: 10px 16px; border-top-width: 1px; background: inherit; }
+
+/* On a narrow screen an open book comes first, at full width, and the list below it. The page keeps its place when the
+   form opens above the list, and the list leaves room for the toolbar: so the form opens in view. */
+@media (max-width: 1023px) {
+  html { overflow-anchor: none; }
+  .list-table { height: calc(100vh - 330px); }
+  .screen.with-form { grid-template-columns: minmax(0, 1fr); }
+  .sheet { position: static; order: -1; max-height: none; }
+}
 
 .toast-root { border-left: 4px solid rgb(var(--current-hl)); }
 /* On a narrow screen at the top, clear of the form's buttons */

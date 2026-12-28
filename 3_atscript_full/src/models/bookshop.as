@@ -68,7 +68,7 @@ export interface Books {
 
     @meta.label 'Author'
     @ui.valueHelp Authors, 'ID'
-    // was: @ui.valueHelp.column 'ID' (the author picker lists names only)
+    // was: @ui.valueHelp.column 'ID' (the Author filter lists names only)
     @ui.valueHelp.column 'name'
     @db.rel.FK
     author_ID?: Authors.ID
@@ -79,6 +79,7 @@ export interface Books {
     @ui.valueHelp.column 'code'
     @ui.valueHelp.column 'name'
     @ui.type 'select'
+    @ui.table.width '12ch' // was: nothing (a UI hint: room for Restock beside an open book)
     @db.rel.FK
     genre_code?: Genres.code
 
